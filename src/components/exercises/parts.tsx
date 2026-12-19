@@ -82,7 +82,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 /* --------------------------------- Mic gate ------------------------------- */
 
-type Mic = ReturnType<typeof useMicrophone>;
+export type Mic = ReturnType<typeof useMicrophone>;
 
 /** Shows a start-microphone step until the mic is live, plus a noise-check reminder. */
 export function MicGate({ mic, children }: { mic: Mic; children: ReactNode }) {
@@ -243,7 +243,19 @@ export function TakePlayer({ samples, sampleRate }: { samples: Float32Array | nu
   );
 }
 
-export function SaveBar({ onSave, onRetry, saved }: { onSave: () => void; onRetry: () => void; saved: boolean }) {
+export function SaveBar({ onSave, onRetry, saved, mode = "save" }: { onSave: () => void; onRetry: () => void; saved: boolean; mode?: "save" | "continue" }) {
+  if (mode === "continue") {
+    return (
+      <div className="flex flex-wrap items-center gap-3">
+        <Button onClick={onSave}>
+          <Check size={15} /> Use this take &amp; continue
+        </Button>
+        <Button variant="ghost" onClick={onRetry}>
+          Try again
+        </Button>
+      </div>
+    );
+  }
   return (
     <div className="flex flex-wrap items-center gap-3">
       {saved ? (

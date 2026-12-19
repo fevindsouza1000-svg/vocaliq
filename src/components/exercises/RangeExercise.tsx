@@ -14,7 +14,7 @@ import { EXERCISES } from "@/lib/exercises/catalog";
 import type { RangeResult } from "@/lib/exercises/types";
 import { Button, Card, CardTitle } from "@/components/ui/primitives";
 import { PianoStrip, PitchCurve } from "@/components/media/visualizers";
-import { ConfidenceBadge, ExerciseLayout, MetricTile, MicGate, ObservationList, SaveBar, TakeContour, TakePlayer } from "./parts";
+import { type Mic, ConfidenceBadge, ExerciseLayout, MetricTile, MicGate, ObservationList, SaveBar, TakeContour, TakePlayer } from "./parts";
 import { RecentResults } from "./RecentResults";
 import { useNotation } from "./useNotation";
 import { useTakeRecorder } from "./useTakeRecorder";
@@ -32,6 +32,21 @@ interface Outcome {
 
 export function RangeExercise() {
   const mic = useMicrophone("Range glide exercise");
+  return (
+    <ExerciseLayout info={EXERCISES.range}>
+      <RangeBody mic={mic} />
+      <RecentResults exercise="range" />
+    </ExerciseLayout>
+  );
+}
+
+export interface RangeBodyProps {
+  mic: Mic;
+  /** Assessment mode: called with the result (or null if unusable) instead of saving to history. */
+  onComplete?: (result: RangeResult | null) => void;
+}
+
+export function RangeBody({ mic, onComplete }: RangeBodyProps) {
   const equipment = useEquipmentCheck();
   const { a4, saMidi, sargam, label } = useNotation();
   const [outcome, setOutcome] = useState<Outcome | null>(null);
@@ -57,7 +72,7 @@ export function RangeExercise() {
   const rec = useTakeRecorder(mic.engine, { maxSec: MAX_SEC, silenceStopSec: 1.8, minVoicedSec: 2, onDone: finish });
 
   return (
-    <ExerciseLayout info={EXERCISES.range}>
+    <>
       <MicGate mic={mic}>
         <Card flush className="overflow-hidden">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink-700 px-5 py-4 sm:px-6">
@@ -109,16 +124,15 @@ export function RangeExercise() {
               </div>
             </>
           ) : (
-            <RangeDetails outcome={outcome} metrics={outcome.metrics} a4={a4} label={label} saved={saved} onSave={() => outcome.result && (addResult(outcome.result), setSaved(true))} onRetry={() => (setOutcome(null), rec.start())} />
+            <RangeDetails outcome={outcome} metrics={outcome.metrics} a4={a4} label={label} saved={saved} mode={onComplete ? "continue" : "save"} onSave={() => (onComplete ? onComplete(outcome.result) : outcome.result && (addResult(outcome.result), setSaved(true)))} onRetry={() => (setOutcome(null), rec.start())} />
           )}
         </Card>
       )}
-      <RecentResults exercise="range" />
-    </ExerciseLayout>
+    </>
   );
 }
 
-function RangeDetails({ outcome, metrics: r, a4, label, saved, onSave, onRetry }: { outcome: Outcome; metrics: RangeMetrics; a4: number; label: (m: number) => string; saved: boolean; onSave: () => void; onRetry: () => void }) {
+function RangeDetails({ outcome, metrics: r, a4, label, saved, mode, onSave, onRetry }: { outcome: Outcome; metrics: RangeMetrics; a4: number; label: (m: number) => string; saved: boolean; mode: "save" | "continue"; onSave: () => void; onRetry: () => void }) {
   const lo = Math.round(r.lowMidi);
   const hi = Math.round(r.highMidi);
   const from = Math.floor((lo - 2) / 12) * 12;
@@ -140,7 +154,7 @@ function RangeDetails({ outcome, metrics: r, a4, label, saved, onSave, onRetry }
       </div>
       <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-ink-700 pt-5">
         <TakePlayer samples={outcome.samples} sampleRate={outcome.sampleRate} />
-        <SaveBar saved={saved} onSave={onSave} onRetry={onRetry} />
+        <SaveBar saved={saved} mode={mode} onSave={onSave} onRetry={onRetry} />
       </div>
     </>
   );

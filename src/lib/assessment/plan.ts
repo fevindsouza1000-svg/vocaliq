@@ -16,13 +16,13 @@ export interface AssessmentStepDef {
 
 export const ASSESSMENT_STEPS: AssessmentStepDef[] = [
   { id: "profile", title: "Voice introduction", instruction: "Confirm your profile and singing background.", measures: ["Context for interpreting results"], requires: ["onboarding"], minutes: 1 },
-  { id: "speaking", title: "Speaking voice", instruction: "Read a short passage in your natural speaking voice.", measures: ["Habitual speaking pitch", "Speaking pitch range"], requires: ["livePitch", "range"], minutes: 1 },
+  { id: "speaking", title: "Speaking voice", instruction: "Read a short passage in your natural speaking voice.", measures: ["Habitual speaking pitch", "Speaking pitch range"], requires: ["speaking"], minutes: 1 },
   { id: "vowel", title: "Sustained vowel", instruction: "Hold a comfortable “ah” for as long as is easy.", measures: ["Pitch stability", "Tone features", "Breathiness indicators"], requires: ["sustainedNote", "toneFeatures"], minutes: 1 },
   { id: "match", title: "Pitch matching", instruction: "Listen to a reference note and sing it back.", measures: ["Accuracy in cents", "Sharp/flat tendency", "Settling time"], requires: ["pitchAccuracy"], minutes: 2 },
-  { id: "scale", title: "Scale ascent & descent", instruction: "Sing a five-note scale up and down, moving the starting note step by step.", measures: ["Observed range", "Register transitions", "Interval accuracy"], requires: ["range", "pitchAccuracy"], minutes: 3 },
-  { id: "sustain", title: "Sustained notes", instruction: "Hold notes low, middle and high in your comfortable range.", measures: ["Sustain duration", "Vibrato rate & extent", "Drift"], requires: ["sustainedNote", "vibrato"], minutes: 2 },
-  { id: "agility", title: "Agility", instruction: "Sing a quick five-note run at increasing tempos.", measures: ["Note transition clarity", "Run accuracy"], requires: ["pitchAccuracy"], minutes: 2 },
-  { id: "breath", title: "Breath & phrase", instruction: "Sing a long phrase on one breath, then a counted exhale on “sss”.", measures: ["Phrase length", "Intensity consistency", "Audible breath noise"], requires: ["sustainedNote", "toneFeatures"], minutes: 2 },
+  { id: "scale", title: "Range glide", instruction: "Glide from the middle of your voice down to your lowest comfortable note, then up to your highest.", measures: ["Observed range"], requires: ["range"], minutes: 2 },
+  { id: "sustain", title: "Held notes across your range", instruction: "Hold a low, a middle and a high note chosen from inside the range you just showed.", measures: ["Accuracy & steadiness per pitch", "Comfortable range estimate"], requires: ["sustainedNote", "tessitura"], minutes: 2 },
+  { id: "agility", title: "Agility", instruction: "Sing a quick five-note run at increasing tempos.", measures: ["Note transition clarity", "Run accuracy"], requires: ["agility"], minutes: 2 },
+  { id: "breath", title: "Breath indicators", instruction: "Measured from your sustained vowel: how long and how evenly you held a comfortable note.", measures: ["Comfortable hold length", "Loudness steadiness"], requires: ["sustainedNote", "toneFeatures"], minutes: 0 },
   { id: "visual", title: "Mouth & posture (camera)", instruction: "Sing AH, EE, OO, EH, OH facing the camera.", measures: ["Mouth opening per vowel", "Jaw movement", "Head & shoulder alignment"], requires: ["faceLandmarks", "posture"], camera: true, minutes: 2 },
-  { id: "song", title: "Short song", instruction: "Sing 30–60 seconds of a song you know well.", measures: ["Accuracy in context", "Phrase breathing", "Expression indicators"], requires: ["pitchAccuracy", "sustainedNote"], minutes: 2 },
+  { id: "song", title: "Short song", instruction: "Sing 30–60 seconds of a song you know well.", measures: ["Held-note centring", "Steadiness within notes"], requires: ["songIntonation"], minutes: 2 },
 ];

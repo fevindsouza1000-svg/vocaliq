@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { ArrowRight, AudioWaveform, Check, Drum, Mic2, Lock } from "lucide-react";
-import { useProfile, useEquipmentCheck, useResults } from "@/hooks/useStore";
+import { useProfile, useEquipmentCheck, useResults, useAssessments } from "@/hooks/useStore";
 import { ButtonLink, Card, CardTitle, Eyebrow, Pill, cx } from "@/components/ui/primitives";
 import { FeatureList } from "@/components/ui/FeatureList";
 import { EXPERIENCE_OPTIONS, GOAL_OPTIONS, STYLE_OPTIONS, labelFor } from "@/lib/profile/types";
@@ -16,6 +16,8 @@ export function DashboardView() {
   const equipment = useEquipmentCheck();
   const results = useResults();
   const practised = (results?.length ?? 0) > 0;
+  const assessments = useAssessments();
+  const assessed = (assessments ?? []).some((a) => a.profile);
 
   if (profile === undefined) return <div className="h-96 animate-pulse rounded-2xl bg-ink-900" aria-busy="true" />;
   if (profile === null) return <Welcome />;
@@ -41,7 +43,7 @@ export function DashboardView() {
             <StepRow n={2} done={micDone} label="Check your microphone and room noise" href="/assessment#equipment" />
             {profile.cameraAnalysis && <StepRow n={3} done={!!camDone} label="Check camera framing" href="/assessment#equipment" />}
             <StepRow n={profile.cameraAnalysis ? 4 : 3} done={practised} label="Try the measured exercises: pitch matching, sustained note, range" href="/studio#exercises" />
-            <StepRow n={profile.cameraAnalysis ? 5 : 4} done={false} locked label="Take the guided vocal assessment" note="In development" />
+            <StepRow n={profile.cameraAnalysis ? 5 : 4} done={assessed} label="Take the guided vocal assessment" href="/assessment/run" />
             <StepRow n={profile.cameraAnalysis ? 6 : 5} done={false} locked label="Receive your personalised routine" note="Needs assessment" />
           </ol>
         </Card>

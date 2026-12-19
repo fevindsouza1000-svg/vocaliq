@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Camera } from "lucide-react";
-import { PageHeader, Card, CardTitle, StatusBadge, Eyebrow, Pill } from "@/components/ui/primitives";
+import { PageHeader, Card, CardTitle, StatusBadge, Eyebrow, Pill, ButtonLink } from "@/components/ui/primitives";
 import { MicCheck } from "@/components/media/MicCheck";
 import { CameraCheck } from "@/components/media/CameraCheck";
 import { ASSESSMENT_STEPS } from "@/lib/assessment/plan";
@@ -22,6 +22,14 @@ export default function AssessmentPage() {
       <PageHeader eyebrow="Vocal Assessment" title={<>A structured listen, <span className="italic text-paper-dim">step by step.</span></>}>
         The assessment takes about 20 minutes. Each step measures specific, explainable things, and every result will carry a confidence level. Start with an equipment check — a quiet room and a working microphone make every measurement more trustworthy.
       </PageHeader>
+
+      <section className="mb-12 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-brass/30 bg-brass-glow p-6">
+        <div>
+          <h2 className="font-display text-2xl text-paper">Guided assessment</h2>
+          <p className="mt-1 max-w-xl text-sm text-paper-dim">Seven short measured steps, about 15–20 minutes. Builds your vocal profile and the routine that follows from it.</p>
+        </div>
+        <ButtonLink href="/assessment/run">Start assessment</ButtonLink>
+      </section>
 
       <section id="equipment" className="mb-12 scroll-mt-20">
         <Eyebrow className="mb-4">Step 0 · Equipment check</Eyebrow>
@@ -46,7 +54,7 @@ export default function AssessmentPage() {
       <section className="mb-12">
         <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
           <Eyebrow>The assessment</Eyebrow>
-          <span className="text-xs text-paper-mute">Steps unlock as their analysis is implemented and tested. “In development” steps can already be practised in the Practice Studio.</span>
+          <span className="text-xs text-paper-mute">Steps marked “Planned” are skipped automatically until their analysis is built and tested.</span>
         </div>
         <ol className="grid gap-3 md:grid-cols-2">
           {ASSESSMENT_STEPS.map((s, i) => (

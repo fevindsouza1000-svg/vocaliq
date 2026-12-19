@@ -17,7 +17,7 @@ import type { SustainResult } from "@/lib/exercises/types";
 import { Button, Card, CardTitle, Pill } from "@/components/ui/primitives";
 import { PianoStrip, PitchCurve } from "@/components/media/visualizers";
 import { signed, signedCents } from "@/lib/format";
-import { ConfidenceBadge, ExerciseLayout, MetricTile, MicGate, ObservationList, SaveBar, TakeContour, TakePlayer } from "./parts";
+import { type Mic, ConfidenceBadge, ExerciseLayout, MetricTile, MicGate, ObservationList, SaveBar, TakeContour, TakePlayer } from "./parts";
 import { RecentResults } from "./RecentResults";
 import { useNotation } from "./useNotation";
 import { useTakeRecorder } from "./useTakeRecorder";
@@ -36,6 +36,24 @@ interface Outcome {
 
 export function SustainExercise() {
   const mic = useMicrophone("Sustained-note exercise");
+  return (
+    <ExerciseLayout info={EXERCISES.sustain}>
+      <SustainBody mic={mic} />
+      <RecentResults exercise="sustain" />
+    </ExerciseLayout>
+  );
+}
+
+export interface SustainBodyProps {
+  mic: Mic;
+  /** Assessment mode: called with the result (or null if unusable) instead of saving to history. */
+  onComplete?: (result: SustainResult | null) => void;
+  /** Fixed target note (assessment); hides the target chooser. */
+  fixedTarget?: number | null;
+  maxSec?: number;
+}
+
+export function SustainBody({ mic, onComplete, fixedTarget, maxSec = MAX_SEC }: SustainBodyProps) {
   const snap = useEngineSnapshot(mic.engine, 10);
   const equipment = useEquipmentCheck();
   const { a4, saMidi, sargam, label } = useNotation();
@@ -43,7 +61,7 @@ export function SustainExercise() {
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const [saved, setSaved] = useState(false);
   // Default target: Sa for sargam users, otherwise none until chosen.
-  const effectiveTarget = target === undefined ? (sargam ? saMidi : null) : target;
+  const effectiveTarget = fixedTarget !== undefined ? fixedTarget : target === undefined ? (sargam ? saMidi : null) : target;
 
   function finish(tk: Take) {
     const metrics = analyseSustain(tk.frames, { targetMidi: effectiveTarget, a4 });
@@ -62,7 +80,7 @@ export function SustainExercise() {
     setOutcome({ metrics, tone, confidence, frames: tk.frames, samples: tk.samples, sampleRate: tk.sampleRate, result });
   }
 
-  const rec = useTakeRecorder(mic.engine, { maxSec: MAX_SEC, silenceStopSec: 1.2, minVoicedSec: 1, onDone: finish });
+  const rec = useTakeRecorder(mic.engine, { maxSec, silenceStopSec: 1.2, minVoicedSec: 1, onDone: finish });
 
   function begin() {
     setOutcome(null);
@@ -77,7 +95,7 @@ export function SustainExercise() {
   const singing = snap?.smoothedFreq ?? null;
 
   return (
-    <ExerciseLayout info={EXERCISES.sustain}>
+    <>
       <MicGate mic={mic}>
         <Card flush className="overflow-hidden">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink-700 px-5 py-4 sm:px-6">
@@ -86,7 +104,7 @@ export function SustainExercise() {
                 <>
                   <span className="rec-dot h-2 w-2 rounded-full bg-rec" /> Recording ·{" "}
                   <span className="font-mono tabular text-paper">
-                    {rec.elapsed.toFixed(1)} / {MAX_SEC} s
+                    {rec.elapsed.toFixed(1)} / {maxSec} s
                   </span>
                 </>
               ) : (
@@ -110,7 +128,7 @@ export function SustainExercise() {
             <PitchCurve engine={mic.engine} a4={a4} saMidi={saMidi} notation={sargam ? "sargam" : "western"} targetMidi={effectiveTarget} windowSec={12} className="h-56 sm:h-64" />
             <p className="mt-2 text-xs text-paper-mute">Recording stops automatically about a second after you stop singing.</p>
           </div>
-          {!rec.recording && (
+          {!rec.recording && fixedTarget === undefined && (
             <div className="border-t border-ink-700 p-4 sm:p-5">
               <div className="mb-3 flex flex-wrap items-center gap-2">
                 <span className="mr-1 text-xs text-paper-mute">Choose a target:</span>
@@ -140,13 +158,12 @@ export function SustainExercise() {
         </Card>
       </MicGate>
 
-      {outcome && <SustainResults outcome={outcome} saved={saved} a4={a4} onSave={() => outcome.result && (addResult(outcome.result), setSaved(true))} onRetry={begin} />}
-      <RecentResults exercise="sustain" />
-    </ExerciseLayout>
+      {outcome && <SustainResults outcome={outcome} saved={saved} a4={a4} mode={onComplete ? "continue" : "save"} onSave={() => (onComplete ? onComplete(outcome.result) : outcome.result && (addResult(outcome.result), setSaved(true)))} onRetry={begin} />}
+    </>
   );
 }
 
-function SustainResults({ outcome, saved, a4, onSave, onRetry }: { outcome: Outcome; saved: boolean; a4: number; onSave: () => void; onRetry: () => void }) {
+function SustainResults({ outcome, saved, a4, mode, onSave, onRetry }: { outcome: Outcome; saved: boolean; a4: number; mode: "save" | "continue"; onSave: () => void; onRetry: () => void }) {
   const { metrics: m, confidence } = outcome;
   return (
     <Card>
@@ -191,7 +208,7 @@ function SustainResults({ outcome, saved, a4, onSave, onRetry }: { outcome: Outc
           </div>
           <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-ink-700 pt-5">
             <TakePlayer samples={outcome.samples} sampleRate={outcome.sampleRate} />
-            <SaveBar saved={saved} onSave={onSave} onRetry={onRetry} />
+            <SaveBar saved={saved} mode={mode} onSave={onSave} onRetry={onRetry} />
           </div>
         </>
       )}

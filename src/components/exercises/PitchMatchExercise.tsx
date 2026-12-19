@@ -17,7 +17,7 @@ import { Button, Card, CardTitle, Notice, cx } from "@/components/ui/primitives"
 import { PitchCurve } from "@/components/media/visualizers";
 import { centsColor } from "@/components/media/useCanvasLoop";
 import { signedCents } from "@/lib/format";
-import { ConfidenceBadge, ExerciseLayout, MetricTile, MicGate, ObservationList, SaveBar, TakePlayer } from "./parts";
+import { type Mic, ConfidenceBadge, ExerciseLayout, MetricTile, MicGate, ObservationList, SaveBar, TakePlayer } from "./parts";
 import { RecentResults } from "./RecentResults";
 import { useNotation } from "./useNotation";
 
@@ -43,6 +43,21 @@ interface Outcome {
 
 export function PitchMatchExercise() {
   const mic = useMicrophone("Pitch matching exercise");
+  return (
+    <ExerciseLayout info={EXERCISES["pitch-match"]}>
+      <PitchMatchBody mic={mic} />
+      <RecentResults exercise="pitch-match" />
+    </ExerciseLayout>
+  );
+}
+
+export interface PitchMatchBodyProps {
+  mic: Mic;
+  /** Assessment mode: called with the result (or null if unusable) instead of saving to history. */
+  onComplete?: (result: PitchMatchResult | null) => void;
+}
+
+export function PitchMatchBody({ mic, onComplete }: PitchMatchBodyProps) {
   const equipment = useEquipmentCheck();
   const { a4, saMidi, sargam, label, short } = useNotation();
   const [phase, setPhase] = useState<Phase>({ kind: "idle" });
@@ -148,7 +163,7 @@ export function PitchMatchExercise() {
   const current = phase.kind === "ref" || phase.kind === "sing" ? targets[phase.i] : null;
 
   return (
-    <ExerciseLayout info={EXERCISES["pitch-match"]}>
+    <>
       <MicGate mic={mic}>
         <Card flush className="overflow-hidden">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink-700 px-5 py-4 sm:px-6">
@@ -191,9 +206,8 @@ export function PitchMatchExercise() {
         )}
       </MicGate>
 
-      {outcome && <MatchResults outcome={outcome} saved={saved} onSave={() => outcome.result && (addResult(outcome.result), setSaved(true))} onRetry={start} />}
-      <RecentResults exercise="pitch-match" />
-    </ExerciseLayout>
+      {outcome && <MatchResults outcome={outcome} saved={saved} mode={onComplete ? "continue" : "save"} onSave={() => (onComplete ? onComplete(outcome.result) : outcome.result && (addResult(outcome.result), setSaved(true)))} onRetry={start} />}
+    </>
   );
 }
 
@@ -249,7 +263,7 @@ function TrialChip({ t, name }: { t: TrialMetrics; name: string }) {
   );
 }
 
-function MatchResults({ outcome, saved, onSave, onRetry }: { outcome: Outcome; saved: boolean; onSave: () => void; onRetry: () => void }) {
+function MatchResults({ outcome, saved, mode, onSave, onRetry }: { outcome: Outcome; saved: boolean; mode: "save" | "continue"; onSave: () => void; onRetry: () => void }) {
   const { summary, confidence } = outcome;
   return (
     <Card>
@@ -278,7 +292,7 @@ function MatchResults({ outcome, saved, onSave, onRetry }: { outcome: Outcome; s
           </div>
           <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-ink-700 pt-5">
             <TakePlayer samples={outcome.samples} sampleRate={outcome.sampleRate} />
-            <SaveBar saved={saved} onSave={onSave} onRetry={onRetry} />
+            <SaveBar saved={saved} mode={mode} onSave={onSave} onRetry={onRetry} />
           </div>
         </>
       )}

@@ -1,6 +1,7 @@
 "use client";
 import { useSyncExternalStore } from "react";
-import { read, subscribe, write, KEYS, MAX_RESULTS, type EquipmentCheck } from "@/lib/storage/local-store";
+import { read, subscribe, write, KEYS, MAX_RESULTS, MAX_ASSESSMENTS, type EquipmentCheck } from "@/lib/storage/local-store";
+import type { AssessmentRecord } from "@/lib/assessment/types";
 import type { ExerciseResult } from "@/lib/exercises/types";
 import type { UserProfile } from "@/lib/profile/types";
 
@@ -55,4 +56,20 @@ export function addResult(r: ExerciseResult): void {
 export function deleteResult(id: string): void {
   const cur = read(KEYS.results) ?? [];
   write(KEYS.results, cur.filter((r) => r.id !== id));
+}
+
+const NO_ASSESSMENTS: AssessmentRecord[] = [];
+
+/** Saved assessments, oldest first. `undefined` until hydrated. */
+export function useAssessments(): AssessmentRecord[] | undefined {
+  return useSyncExternalStore(subscribe, () => read(KEYS.assessments) ?? NO_ASSESSMENTS, () => undefined);
+}
+
+export function saveAssessment(a: AssessmentRecord): void {
+  const cur = (read(KEYS.assessments) ?? []).filter((x) => x.id !== a.id);
+  write(KEYS.assessments, [...cur, a].slice(-MAX_ASSESSMENTS));
+}
+
+export function deleteAssessment(id: string): void {
+  write(KEYS.assessments, (read(KEYS.assessments) ?? []).filter((x) => x.id !== id));
 }

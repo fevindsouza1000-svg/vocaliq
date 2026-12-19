@@ -1,9 +1,10 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Mic, Square, Waves } from "lucide-react";
 import { useMicrophone, useEngineSnapshot } from "@/hooks/useMicrophone";
 import { saveEquipmentCheck, useEquipmentCheck } from "@/hooks/useStore";
-import { toDbfs, classifyNoiseFloor, clippingRatio } from "@/lib/audio/level";
+import { toDbfs, clippingRatio } from "@/lib/audio/level";
+import { measureNoiseFloor } from "@/lib/audio/noise";
 import { Button, Notice, Pill } from "@/components/ui/primitives";
 import { LevelMeter, Waveform } from "./visualizers";
 import { PermissionError } from "./PermissionError";
@@ -21,7 +22,6 @@ export function MicCheck() {
   const saved = useEquipmentCheck();
   const [measuring, setMeasuring] = useState<number | null>(null);
   const [clipWarn, setClipWarn] = useState(false);
-  const samples = useRef<number[]>([]);
 
   // Clipping watch.
   useEffect(() => {
@@ -33,30 +33,15 @@ export function MicCheck() {
 
   async function measureNoise() {
     if (!mic.engine) return;
-    samples.current = [];
-    const unsub = mic.engine.subscribe((s) => samples.current.push(s.frame.rms));
-    const startT = performance.now();
     setMeasuring(MEASURE_SECONDS);
-    await new Promise<void>((resolve) => {
-      const iv = setInterval(() => {
-        const left = MEASURE_SECONDS - (performance.now() - startT) / 1000;
-        if (left <= 0) {
-          clearInterval(iv);
-          resolve();
-        } else setMeasuring(Math.ceil(left));
-      }, 100);
-    });
-    unsub();
+    const r = await measureNoiseFloor(mic.engine, MEASURE_SECONDS, setMeasuring);
     setMeasuring(null);
-    const sorted = [...samples.current].sort((a, b) => a - b);
-    if (sorted.length < 10) return;
-    // Median is robust to a cough or click during measurement.
-    const db = toDbfs(sorted[sorted.length >> 1]);
+    if (!r) return;
     saveEquipmentCheck({
       micLabel: mic.session?.deviceLabel ?? null,
       sampleRate: mic.session?.sampleRate ?? null,
-      noiseFloorDbfs: Math.round(db * 10) / 10,
-      noiseClass: classifyNoiseFloor(db),
+      noiseFloorDbfs: r.dbfs,
+      noiseClass: r.noiseClass,
     });
   }
 
