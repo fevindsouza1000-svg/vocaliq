@@ -4,6 +4,8 @@
 
 VocalIQ is an AI-assisted vocal coaching app for singers of every level and style — pop, Western classical, Hindustani, gospel, playback and more. It measures your singing in the browser, builds a vocal profile with honest confidence levels, and (in upcoming phases) generates a daily routine from what it actually hears.
 
+**Live:** https://vocaliq-taupe.vercel.app (deployed on Vercel from `main`)
+
 ## Current status
 
 | Area | Status |
