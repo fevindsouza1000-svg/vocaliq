@@ -36,7 +36,7 @@ export const FEATURES = {
   aiCoach: { id: "aiCoach", label: "AI coaching interpretation (opt-in, server key required)", phase: 4, status: "available" },
   routines: { id: "routines", label: "Personalised daily routines with timers", phase: 5, status: "available" },
   progressHistory: { id: "progressHistory", label: "Saved results history & trend charts", phase: 2, status: "available" },
-  progress: { id: "progress", label: "Assessment comparisons & weekly/monthly views", phase: 5, status: "planned" },
+  progress: { id: "progress", label: "Assessment comparisons & weekly/monthly views", phase: 5, status: "available" },
   cloudSync: { id: "cloudSync", label: "Optional account & cloud sync", phase: 5, status: "planned" },
 } as const satisfies Record<string, Feature>;
 

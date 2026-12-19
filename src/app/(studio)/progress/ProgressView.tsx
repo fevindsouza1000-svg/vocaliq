@@ -1,6 +1,12 @@
 "use client";
 import { LineChart } from "lucide-react";
-import { useResults, deleteResult, usePractice } from "@/hooks/useStore";
+import { useState } from "react";
+import { useResults, deleteResult, usePractice, useAssessments } from "@/hooks/useStore";
+import { useToday } from "@/hooks/useToday";
+import { BarChart } from "@/components/progress/BarChart";
+import { CompareAssessments } from "@/components/progress/CompareAssessments";
+import { weeklyBuckets, monthlyBuckets } from "@/lib/progress/aggregate";
+import { cx } from "@/components/ui/primitives";
 import { PageHeader, Card, CardTitle, ButtonLink, EmptyState, Pill } from "@/components/ui/primitives";
 import { FeatureList } from "@/components/ui/FeatureList";
 import { TrendChart, type TrendPoint } from "@/components/progress/TrendChart";
@@ -22,7 +28,10 @@ function trend<R extends ExerciseResult>(list: R[], value: (r: R) => number, det
 export function ProgressView() {
   const results = useResults();
   const practice = usePractice();
-  if (results === undefined || practice === undefined) return <div className="h-96 animate-pulse rounded-2xl bg-ink-900" aria-busy="true" />;
+  const assessments = useAssessments();
+  const today = useToday();
+  const [period, setPeriod] = useState<"week" | "month">("week");
+  if (results === undefined || practice === undefined || assessments === undefined || today === null) return <div className="h-96 animate-pulse rounded-2xl bg-ink-900" aria-busy="true" />;
 
   const header = (
     <PageHeader eyebrow="Progress" title={<>Measured change, <span className="italic text-paper-dim">not noise.</span></>}>
@@ -31,7 +40,7 @@ export function ProgressView() {
   );
 
   const activity = [...results, ...practice.map((p) => ({ createdAt: p.completedAt }))];
-  if (results.length === 0 && practice.length === 0) {
+  if (results.length === 0 && practice.length === 0 && assessments.length === 0) {
     return (
       <div>
         {header}
@@ -59,6 +68,23 @@ export function ProgressView() {
       </div>
 
       <div className="mb-10 grid gap-5 lg:grid-cols-2">
+        <div className="lg:col-span-2">
+          <div className="mb-3 inline-flex rounded-full border border-ink-600 p-0.5" role="radiogroup" aria-label="Practice period">
+            {(["week", "month"] as const).map((p) => (
+              <button key={p} role="radio" aria-checked={period === p} onClick={() => setPeriod(p)} className={cx("h-8 rounded-full px-4 text-sm", period === p ? "bg-ink-700 text-paper" : "text-paper-mute hover:text-paper")}>
+                {p === "week" ? "Weekly" : "Monthly"}
+              </button>
+            ))}
+          </div>
+          <BarChart
+            title={period === "week" ? "Routine practice per week" : "Routine practice per month"}
+            unit="min"
+            bars={(period === "week" ? weeklyBuckets(practice, today, 8) : monthlyBuckets(practice, today, 6)).map((b) => ({ label: b.label, value: b.minutes, detail: `${b.days} practice day${b.days === 1 ? "" : "s"}` }))}
+          />
+        </div>
+        <div className="lg:col-span-2">
+          <CompareAssessments assessments={assessments} />
+        </div>
         <Trend title="Pitch-matching error" unit="¢" direction="lower is better" pts={trend(match, (r) => r.summary.meanAbsCents, headline)} />
         <Trend title="Sustained-note pitch wander" unit="¢" direction="lower is steadier" pts={trend(sustain, (r) => r.metrics.stabilityCents, headline)} />
         <Trend title="Sustained-note length" unit="s" direction="higher means a longer comfortable hold" pts={trend(sustain, (r) => r.metrics.phonationSec, headline)} format={(v) => v.toFixed(1)} />
@@ -104,7 +130,7 @@ export function ProgressView() {
 
       <Card>
         <h3 className="mb-2 font-display text-xl">Coming next</h3>
-        <FeatureList ids={["progress", "guidedAssessment", "routines"]} />
+        <FeatureList ids={["cloudSync", "agility"]} />
       </Card>
     </div>
   );
