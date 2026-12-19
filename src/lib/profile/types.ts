@@ -42,6 +42,8 @@ export interface UserProfile {
   /** User's chosen tonic (Sa) as MIDI note; null until chosen. */
   saMidi: number | null;
   notation: Notation;
+  /** Explicit opt-in to send summarised measurements (never audio/video) to the AI coach. */
+  aiCoachConsent?: boolean;
   createdAt: string;
   updatedAt: string;
 }

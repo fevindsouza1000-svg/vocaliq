@@ -4,6 +4,7 @@ import { useAssessments } from "@/hooks/useStore";
 import { ButtonLink, EmptyState } from "@/components/ui/primitives";
 import { MeasuredSoFar } from "./MeasuredSoFar";
 import { ProfileView } from "./ProfileView";
+import { CoachPanel } from "./CoachPanel";
 
 export function VoiceView() {
   const assessments = useAssessments();
@@ -13,6 +14,9 @@ export function VoiceView() {
     return (
       <>
         <ProfileView assessment={latest} />
+        <div className="mt-8">
+          <CoachPanel assessment={latest} />
+        </div>
         <div className="mt-10 flex flex-wrap gap-3">
           <ButtonLink href="/assessment/run" variant="secondary">
             Retake assessment

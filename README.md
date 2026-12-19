@@ -20,8 +20,9 @@ VocalIQ is an AI-assisted vocal coaching app for singers of every level and styl
 | Progress: practice days, trend charts with setup-change markers, history | ✅ Available |
 | Tone indicators on held notes: harmonicity, H1–H2 (breathy/pressed), 2–4 kHz ring, brightness, loudness steadiness | ✅ Available |
 | Mouth/jaw/posture analysis (MediaPipe) | 🔜 Phase 3 |
-| Guided assessment, vocal profile, AI coach | 🔜 Phase 4 |
-| Personalised routines, progress tracking, optional cloud sync | 🔜 Phase 5 |
+| Guided assessment, vocal profile with confidence, optional AI coach | ✅ Available |
+| Personalised daily routines with timers, completion and streaks | ✅ Available |
+| Assessment comparisons, optional cloud sync | 🔜 Phase 5 |
 
 Features that aren't built are labelled in the app. Nothing is simulated.
 
@@ -73,13 +74,15 @@ npm ci && npm run build && npm start
 
 Serve behind HTTPS (e.g. a reverse proxy with TLS).
 
-When later phases add the AI coach and cloud sync, configure these server-side environment variables (never `NEXT_PUBLIC_`):
+### Optional: AI coach
+
+The AI coach (My Voice → AI coach) calls Claude from a server route. Set the key as a **server-side** environment variable — never a `NEXT_PUBLIC_` one:
 
 ```
-LLM_API_KEY=...                 # AI coaching (Phase 4)
-SUPABASE_URL=...                # optional sync (Phase 5)
-SUPABASE_ANON_KEY=...
+ANTHROPIC_API_KEY=...
 ```
+
+Without it, the app works fully and the coach panel says it isn't configured. The coach receives only summarised measurements (previewable in the app), never audio, video or names, and only after the user ticks the consent box. Requests are size-limited, schema-validated and rate-limited per client.
 
 ## Safety
 

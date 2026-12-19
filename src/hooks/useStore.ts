@@ -1,6 +1,6 @@
 "use client";
 import { useSyncExternalStore } from "react";
-import { read, subscribe, write, KEYS, MAX_RESULTS, MAX_ASSESSMENTS, type EquipmentCheck, type PracticeEntry } from "@/lib/storage/local-store";
+import { read, subscribe, write, KEYS, MAX_RESULTS, MAX_ASSESSMENTS, type EquipmentCheck, type PracticeEntry, type StoredCoachReply } from "@/lib/storage/local-store";
 import type { AssessmentRecord } from "@/lib/assessment/types";
 import type { ExerciseResult } from "@/lib/exercises/types";
 import type { UserProfile } from "@/lib/profile/types";
@@ -87,4 +87,12 @@ export function logPractice(e: PracticeEntry): void {
 
 export function unlogPractice(date: string, exerciseId: string): void {
   write(KEYS.practice, (read(KEYS.practice) ?? []).filter((x) => !(x.date === date && x.exerciseId === exerciseId)));
+}
+
+export function useCoachReply(): StoredCoachReply | null | undefined {
+  return useSyncExternalStore(subscribe, () => read(KEYS.coach), () => undefined);
+}
+
+export function saveCoachReply(r: StoredCoachReply): void {
+  write(KEYS.coach, r);
 }

@@ -100,6 +100,7 @@ const btn = (page, name) => page.getByRole("button", { name, exact: true });
   const practice = await page.evaluate(() => JSON.parse(localStorage.getItem("vocaliq:v1:practice") || "[]"));
   if (practice.length !== 1) fail("one practice entry expected, got " + practice.length);
 
+  if (process.env.STATE_OUT) fs.writeFileSync(process.env.STATE_OUT, await page.evaluate(() => JSON.stringify(Object.fromEntries(Object.entries(localStorage)))));
   console.log("ERRORS:", JSON.stringify(errors));
   if (errors.length) process.exitCode = 1;
   await browser.close();

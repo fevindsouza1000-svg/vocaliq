@@ -21,7 +21,15 @@ export const KEYS = {
   results: `${PREFIX}results`,
   assessments: `${PREFIX}assessments`,
   practice: `${PREFIX}practice`,
+  coach: `${PREFIX}coach`,
 } as const;
+
+export interface StoredCoachReply {
+  assessmentId: string;
+  createdAt: string;
+  servedBy: string;
+  response: import("@/lib/coach/schema").CoachResponse;
+}
 
 /** One completed routine item. */
 export interface PracticeEntry {
@@ -56,6 +64,7 @@ interface Schema {
   [KEYS.results]: ExerciseResult[];
   [KEYS.assessments]: AssessmentRecord[];
   [KEYS.practice]: PracticeEntry[];
+  [KEYS.coach]: StoredCoachReply;
 }
 
 const cache = new Map<string, { raw: string | null; value: unknown }>();

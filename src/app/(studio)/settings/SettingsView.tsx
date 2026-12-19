@@ -177,7 +177,7 @@ export function SettingsView() {
               <li>· Stored only in this browser (local storage). No account, no server copy.</li>
               <li>· Audio and video are analysed live on your device and are not recorded.</li>
               <li>· Future recording &amp; cloud sync will be strictly opt-in.</li>
-              <li>· AI coaching will receive summarised measurements only — never raw audio or video — and only with your consent.</li>
+              <li>· The optional AI coach receives summarised measurements only — never audio, video or your name — and only after you tick the consent box on My Voice.</li>
             </ul>
             <div className="flex flex-col gap-2">
               <Button variant="secondary" onClick={exportData}>
