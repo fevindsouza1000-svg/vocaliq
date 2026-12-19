@@ -7,6 +7,7 @@
 import type { MatchSummary } from "@/lib/analysis/match";
 import type { SustainMetrics } from "@/lib/analysis/sustain";
 import type { RangeMetrics } from "@/lib/analysis/range";
+import { RING_FLOOR_DB, type ToneMetrics } from "@/lib/analysis/tone";
 import { midiToName } from "@/lib/audio/notes";
 
 export type Tone = "good" | "ok" | "focus";
@@ -81,4 +82,26 @@ export function interpretRange(r: RangeMetrics): Observation[] {
       text: "This is the range you reached, not your comfortable singing range, and it isn't a voice type. Comfortable range comes from accuracy and ease across several exercises.",
     },
   ];
+}
+
+export const TONE_CAVEAT =
+  "Tone measurements depend on your microphone and room as much as your voice. Compare them only between takes on the same vowel, similar pitch and the same microphone.";
+
+export function interpretTone(t: ToneMetrics): Observation[] {
+  const out: Observation[] = [];
+  if (t.hnrDb >= 20) out.push({ tone: "good", text: `Clear, well-defined tone (harmonicity about ${t.hnrDb.toFixed(0)} dB).` });
+  else if (t.hnrDb >= 12) out.push({ tone: "ok", text: `Moderately clear tone (harmonicity about ${t.hnrDb.toFixed(0)} dB) — some breath or noise is mixed in. Room noise and echo also lower this.` });
+  else out.push({ tone: "focus", text: `Noticeable breath or noise in the tone (harmonicity about ${t.hnrDb.toFixed(0)} dB). If breathiness isn't a style choice, gentle onsets on “mm” or “ng” can help focus the sound.` });
+
+  if (t.h1h2Db > 10) out.push({ tone: "ok", text: `The first harmonic is much stronger than the second (H1–H2 ${t.h1h2Db.toFixed(0)} dB), a pattern associated with breathier, lighter phonation. This depends heavily on vowel and pitch.` });
+  else if (t.h1h2Db < 0) out.push({ tone: "ok", text: `The second harmonic is stronger than the first (H1–H2 ${t.h1h2Db.toFixed(0)} dB), a pattern associated with firmer, more pressed phonation — or with the vowel boosting it. If singing feels effortful, try a slightly lighter onset.` });
+  else out.push({ tone: "good", text: `Balanced harmonic levels (H1–H2 ${t.h1h2Db.toFixed(0)} dB) — neither strongly breathy nor pressed in this measurement.` });
+
+  if (t.ringDb < RING_FLOOR_DB) out.push({ tone: "ok", text: "There was no measurable energy in the 2–4 kHz “ring” region in this take. Very soft or dark singing, or a band-limited microphone (e.g. Bluetooth), can cause this." });
+  else out.push({ tone: "ok", text: `Energy in the 2–4 kHz “ring” region is ${t.ringDb.toFixed(0)} dB relative to the lower spectrum. Higher usually means more ring and projection; there's no single right value — track it over time.` });
+
+  if (t.levelSdDb <= 1.5) out.push({ tone: "good", text: `Very steady loudness through the hold (±${t.levelSdDb.toFixed(1)} dB).` });
+  else if (t.levelSdDb <= 3) out.push({ tone: "good", text: `Steady loudness (±${t.levelSdDb.toFixed(1)} dB).` });
+  else out.push({ tone: "ok", text: `Loudness varied by ±${t.levelSdDb.toFixed(1)} dB. Aim for an even, unhurried airflow.` });
+  return out;
 }

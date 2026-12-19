@@ -18,7 +18,7 @@ VocalIQ is an AI-assisted vocal coaching app for singers of every level and styl
 | Measured exercises: pitch matching, sustained note (stability, drift, vibrato), range glide — each with confidence levels and plain-language feedback | ✅ Available |
 | In-memory take playback (audio never saved) and saved-results history | ✅ Available |
 | Progress: practice days, trend charts with setup-change markers, history | ✅ Available |
-| Tone features (brightness, harmonicity) | 🔜 Phase 2 (remaining) |
+| Tone indicators on held notes: harmonicity, H1–H2 (breathy/pressed), 2–4 kHz ring, brightness, loudness steadiness | ✅ Available |
 | Mouth/jaw/posture analysis (MediaPipe) | 🔜 Phase 3 |
 | Guided assessment, vocal profile, AI coach | 🔜 Phase 4 |
 | Personalised routines, progress tracking, optional cloud sync | 🔜 Phase 5 |

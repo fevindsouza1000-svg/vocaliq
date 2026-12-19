@@ -22,7 +22,7 @@ export const FEATURES = {
   sustainedNote: { id: "sustainedNote", label: "Sustained-note & stability analysis", phase: 2, status: "available" },
   vibrato: { id: "vibrato", label: "Vibrato rate & extent", phase: 2, status: "available" },
   recording: { id: "recording", label: "In-memory take recording & playback", phase: 2, status: "available" },
-  toneFeatures: { id: "toneFeatures", label: "Tone features (brightness, HNR, breathiness)", phase: 2, status: "planned" },
+  toneFeatures: { id: "toneFeatures", label: "Tone features (harmonicity, H1–H2, ring, brightness)", phase: 2, status: "available" },
   range: { id: "range", label: "Observed range (glide)", phase: 2, status: "available" },
   tessitura: { id: "tessitura", label: "Comfortable tessitura (multi-exercise)", phase: 4, status: "planned" },
   faceLandmarks: { id: "faceLandmarks", label: "Mouth & jaw analysis (MediaPipe)", phase: 3, status: "planned" },

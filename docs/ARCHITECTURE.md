@@ -1,6 +1,6 @@
 # VocalIQ — Technical Proposal & Architecture
 
-_Status: Phase 1 complete; Phase 2 core complete (worklet capture, measured exercises, history). Tone features remain. Last updated 2026-12-19._
+_Status: Phases 1 and 2 complete (validation on real recordings still outstanding). Next: guided assessment / Phase 3. Last updated 2026-12-19._
 
 ## 1. Product analysis
 
@@ -47,7 +47,7 @@ The hard requirement that shapes everything: **no fabricated numbers**. Each out
 | **McLeod Pitch Method (`pitchy`)** for F0 | Robust for voice, returns a clarity score used to reject unvoiced frames rather than guess. Tested against synthetic voiced signals (±5 cents, 82–990 Hz). |
 | **AudioWorklet capture, fixed 512-sample hop** (Phase 2) | Screen-refresh (rAF) analysis gave ~60 uneven frames/s. The worklet (`public/worklets/capture-processor.js`) posts raw chunks; the engine runs F0 on every chunk (≈94 evenly spaced frames/s at 48 kHz) and can keep a take's samples in memory for playback. Frame time is the sample clock, not wall time. |
 | **Exercise metrics as pure functions of the F0 track** | `lib/analysis/*` takes `PitchFrame[]` and returns metrics; unit tested with synthetic contours and synthetic audio. The UI only orchestrates capture and displays results. |
-| **Meyda for tone features** (Phase 2) rather than Essentia.js | Meyda is small, pure JS, covers spectral centroid/flatness/rolloff/MFCC. Essentia.js (WASM, ~2 MB, AGPL) is reserved for features Meyda lacks, behind a lazy import, after a licence review. |
+| **Custom tone features on `fft.js`** (Phase 2) instead of Meyda/Essentia.js | The useful voice-quality measures (H1–H2, harmonicity) need the tracked F0, which Meyda doesn't use; Meyda would only add centroid/flatness. `fft.js` was already in the tree via `pitchy`, so it's now a direct dependency and adds no weight. Essentia.js (WASM, ~2 MB, AGPL) stays out unless a later feature needs it, after a licence review. |
 | **MediaPipe Tasks Vision** (Phase 3) | Face Landmarker (478 points + blendshapes like `jawOpen`, `mouthFunnel`) and Pose Landmarker run in-browser via WASM/WebGPU. Lazy-loaded only on visual steps. |
 | **LLM interprets, never measures** | The coach receives a JSON summary (metrics + confidence + context) and returns structured routine/observations validated against a schema and an exercise library. It cannot invent measurements because it never sees raw media and its output is constrained to known exercise IDs. |
 | **Rules engine before LLM** | Routine generation works deterministically from profile weaknesses → exercise priorities; the LLM adds explanation and personalisation. The app still works if the LLM is unavailable. |
@@ -109,7 +109,7 @@ The hard requirement that shapes everything: **no fabricated numbers**. Each out
 | Phase | Scope | Exit criteria |
 |---|---|---|
 | **1 Foundation** ✅ | Project structure, design system, responsive shell, onboarding, dashboard, mic & camera permission flows, live-capture indicator, local storage, feature registry | Builds, lints, unit tests pass; manual E2E with fake devices |
-| **2 Audio analysis** (core done) | ✅ live pitch, reference tones, drone, AudioWorklet capture, in-memory take recording/playback, pitch-matching / sustained-note / range-glide exercises with confidence, saved-results history and trend charts. Remaining: Meyda tone features; validation on a corpus of real recordings | Accuracy validated on synthetic + recorded corpus; metrics with confidence |
+| **2 Audio analysis** ✅ | Live pitch, reference tones, drone, AudioWorklet capture, in-memory take recording/playback, pitch-matching / sustained-note / range-glide exercises with confidence, tone features (harmonicity, H1–H2, ring, brightness, loudness steadiness), saved-results history and trend charts. Outstanding: validation on a corpus of real recordings | Accuracy validated on synthetic + recorded corpus; metrics with confidence |
 | **3 Camera analysis** | Face Landmarker + Pose Landmarker, mouth/jaw metrics per vowel, posture, experimental visible-tongue detection | Works in good & poor lighting with honest suppression |
 | **4 Assessment & profile** | Guided 10-step assessment runner, result aggregation, confidence model, vocal profile page, `/api/coach` LLM interpretation | Profile renders only measured fields; LLM output schema-validated |
 | **5 Training & progress** | Exercise library (Beginner/Intermediate/Advanced/Hindustani/Western), routine generator, timers, completion, progress charts, comparison, optional Supabase sync | Routine changes with different assessment inputs |
@@ -117,14 +117,13 @@ The hard requirement that shapes everything: **no fabricated numbers**. Each out
 
 ## 8. Recommended implementation order (next steps)
 
-Done in Phase 2: worklet capture, take recording/playback, pitch matching, sustained note + vibrato, range glide, confidence model, results history.
+Done in Phase 2: worklet capture, take recording/playback, pitch matching, sustained note + vibrato, tone features, range glide, confidence model, results history.
 
 1. Record a small corpus of real voices (several voice types, laptop vs USB mic, quiet vs noisy) and check metrics against hand-labelled values; tune thresholds in `confidence.ts` and `interpret.ts`.
-2. Meyda tone features (spectral centroid, flatness, harmonicity/HNR proxy) on the sustained-note take.
-3. Guided assessment runner that chains the existing exercises (microphone-only path first).
-4. Comfortable tessitura from accuracy/stability per pitch band across exercises.
-5. Vocal profile page from real results; then rule-based routine; then LLM coach.
-6. Camera landmarks (Phase 3) slot into the same runner.
+2. Guided assessment runner that chains the existing exercises (microphone-only path first).
+3. Comfortable tessitura from accuracy/stability per pitch band across exercises.
+4. Vocal profile page from real results; then rule-based routine; then LLM coach.
+5. Camera landmarks (Phase 3) slot into the same runner.
 
 ## 8a. Phase 2 measurement definitions & known biases
 
@@ -137,6 +136,11 @@ Done in Phase 2: worklet capture, take recording/playback, pitch matching, susta
 | Stability | SD of the slow contour (two 0.5 s boxcars ≈ 1 s triangular) around its linear trend | — |
 | Drift | Slope of that linear trend, cents/s | — |
 | Vibrato | Hysteresis zero-crossings of contour − slow contour in 3–9 Hz; requires ≥3 cycles, ≥8¢ extent, autocorrelation ≥0.3 | **Extent under-reads by ~5–10% near 6 Hz** because the 43 ms pitch window averages the F0 modulation (E2E: true ±15¢ read as ±13¢). Rate is unbiased. |
+| Harmonicity (HNR) | Median of 10·log10(r/(1−r)) with r = pitch-detector clarity, over the sustained core | Only frames the detector accepted (clarity ≥ 0.9) are used, so very breathy voices read high. Lowered by room noise and reverb |
+| H1–H2 | Median dB difference of the 1st and 2nd harmonic peaks (Hann, 2048 window, 8192 zero-padded FFT) | Strongly vowel- and pitch-dependent (F1 near H2 boosts H2); microphone response matters |
+| Ring | Power 2–4 kHz relative to 50 Hz–2 kHz, dB; below −60 dB shown as "no measurable energy" | Microphone-dependent (Bluetooth mics band-limit); compare same mic only |
+| Brightness | Magnitude-weighted spectral centroid 80 Hz–8 kHz | Rises with pitch and with bright vowels; compare same note & vowel |
+| Loudness steadiness | SD of frame RMS level (dB) over the core | Mic distance changes look like loudness changes |
 | Observed range | Min/max of a 100 ms rolling median within ≥300 ms voiced segments, clarity ≥0.93 | One take; not tessitura and never a voice type |
 
 ## 9. Data model (planned cloud schema)

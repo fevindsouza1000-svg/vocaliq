@@ -35,7 +35,7 @@ describe("interpret", () => {
   it("calls a straight tone a valid choice and never claims to measure breath", () => {
     const o = interpretSustain({
       phonationSec: 8, voicedSec: 8, meanFreq: 220, nearestNote: "A3", targetMidi: null, meanOffsetCents: null, meanAbsOffsetCents: null,
-      octaveOffset: 0, driftCentsPerSec: 0, stabilityCents: 4, vibrato: { detected: false, rateHz: null, extentCents: null, regularity: null, cycles: 0 }, medianClarity: 0.97,
+      octaveOffset: 0, driftCentsPerSec: 0, stabilityCents: 4, vibrato: { detected: false, rateHz: null, extentCents: null, regularity: null, cycles: 0 }, medianClarity: 0.97, coreStart: 0.3, coreEnd: 7.8,
     });
     expect(o.some((x) => x.text.includes("valid stylistic choice"))).toBe(true);
     expect(o[0].text).toContain("only an indicator");
@@ -51,5 +51,26 @@ describe("joinSamples", () => {
   it("inserts silence between parts", () => {
     const j = joinSamples([new Float32Array([1, 1]), new Float32Array([2])], 4, 0.5);
     expect(Array.from(j)).toEqual([1, 1, 0, 0, 2]);
+  });
+});
+
+import { interpretTone } from "../interpret";
+describe("interpretTone", () => {
+  const base = { brightnessHz: 1200, ringDb: -20, h1h2Db: 4, hnrDb: 22, levelSdDb: 1, framesUsed: 100 };
+  it("describes indicators without diagnosing", () => {
+    const o = interpretTone(base).map((x) => x.text).join(" ");
+    expect(o).toContain("Clear");
+    expect(o).toContain("Balanced");
+    expect(o).not.toMatch(/nodule|damage|disorder|unhealthy/i);
+  });
+  it("doesn't report a number when the ring band is empty", () => {
+    const o = interpretTone({ ...base, ringDb: -96 }).map((x) => x.text).join(" ");
+    expect(o).toContain("no measurable energy");
+    expect(o).not.toContain("-96");
+  });
+  it("flags breath/noise and pressed patterns cautiously", () => {
+    const o = interpretTone({ ...base, hnrDb: 9, h1h2Db: -3 }).map((x) => x.text).join(" ");
+    expect(o).toContain("style choice");
+    expect(o).toContain("pressed");
   });
 });

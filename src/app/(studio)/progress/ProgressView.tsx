@@ -60,6 +60,16 @@ export function ProgressView() {
         <Trend title="Pitch-matching error" unit="¢" direction="lower is better" pts={trend(match, (r) => r.summary.meanAbsCents, headline)} />
         <Trend title="Sustained-note pitch wander" unit="¢" direction="lower is steadier" pts={trend(sustain, (r) => r.metrics.stabilityCents, headline)} />
         <Trend title="Sustained-note length" unit="s" direction="higher means a longer comfortable hold" pts={trend(sustain, (r) => r.metrics.phonationSec, headline)} format={(v) => v.toFixed(1)} />
+        <Trend
+          title="Tone harmonicity"
+          unit="dB"
+          direction="higher is clearer · same microphone only"
+          pts={trend(
+            sustain.filter((r) => r.tone),
+            (r) => r.tone!.hnrDb,
+            (r) => `H1–H2 ${r.tone!.h1h2Db.toFixed(1)} dB · ring ${r.tone!.ringDb.toFixed(0)} dB`,
+          )}
+        />
         <Trend title="Observed range span" unit="semitones" direction="from glide takes" pts={trend(range, (r) => r.metrics.spanSemitones, headline)} />
       </div>
 

@@ -7,6 +7,7 @@ import type { Confidence } from "@/lib/analysis/confidence";
 import type { SustainMetrics } from "@/lib/analysis/sustain";
 import type { MatchSummary, TrialMetrics } from "@/lib/analysis/match";
 import type { RangeMetrics } from "@/lib/analysis/range";
+import type { ToneMetrics } from "@/lib/analysis/tone";
 
 export type ExerciseId = "pitch-match" | "sustain" | "range";
 
@@ -35,6 +36,8 @@ export interface PitchMatchResult extends BaseResult {
 export interface SustainResult extends BaseResult {
   exercise: "sustain";
   metrics: SustainMetrics;
+  /** Absent on results saved before tone analysis existed. */
+  tone?: ToneMetrics | null;
 }
 
 export interface RangeResult extends BaseResult {

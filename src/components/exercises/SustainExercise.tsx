@@ -9,7 +9,8 @@ import { freqToMidi } from "@/lib/audio/notes";
 import { playReferenceNote } from "@/lib/audio/tone";
 import type { Take } from "@/lib/audio/engine";
 import type { PitchFrame } from "@/lib/audio/pitch";
-import { interpretSustain } from "@/lib/exercises/interpret";
+import { interpretSustain, interpretTone, TONE_CAVEAT } from "@/lib/exercises/interpret";
+import { analyseTone, RING_FLOOR_DB, type ToneMetrics } from "@/lib/analysis/tone";
 import { newId, recordingConditions } from "@/lib/exercises/build";
 import { EXERCISES } from "@/lib/exercises/catalog";
 import type { SustainResult } from "@/lib/exercises/types";
@@ -25,6 +26,7 @@ const MAX_SEC = 20;
 
 interface Outcome {
   metrics: SustainMetrics | null;
+  tone: ToneMetrics | null;
   confidence: Confidence;
   frames: PitchFrame[];
   samples: Float32Array;
@@ -45,6 +47,7 @@ export function SustainExercise() {
 
   function finish(tk: Take) {
     const metrics = analyseSustain(tk.frames, { targetMidi: effectiveTarget, a4 });
+    const tone = metrics ? analyseTone(tk.samples, tk.sampleRate, tk.frames, { startT: tk.startT, from: metrics.coreStart, to: metrics.coreEnd }) : null;
     const conditions = recordingConditions(tk.samples, tk.sampleRate, mic.session?.deviceLabel ?? null, equipment);
     const confidence = assessConfidence({
       voicedSec: metrics?.phonationSec ?? 0,
@@ -55,8 +58,8 @@ export function SustainExercise() {
       clippingRatio: conditions.clippingRatio,
     });
     const result: SustainResult | null =
-      metrics && confidence.level !== "insufficient" ? { id: newId(), exercise: "sustain", createdAt: new Date().toISOString(), conditions, confidence, a4, metrics } : null;
-    setOutcome({ metrics, confidence, frames: tk.frames, samples: tk.samples, sampleRate: tk.sampleRate, result });
+      metrics && confidence.level !== "insufficient" ? { id: newId(), exercise: "sustain", createdAt: new Date().toISOString(), conditions, confidence, a4, metrics, tone } : null;
+    setOutcome({ metrics, tone, confidence, frames: tk.frames, samples: tk.samples, sampleRate: tk.sampleRate, result });
   }
 
   const rec = useTakeRecorder(mic.engine, { maxSec: MAX_SEC, silenceStopSec: 1.2, minVoicedSec: 1, onDone: finish });
@@ -182,6 +185,7 @@ function SustainResults({ outcome, saved, a4, onSave, onRetry }: { outcome: Outc
             <TakeContour frames={outcome.frames} targetMidi={m.targetMidi} a4={a4} />
           </div>
           <ObservationList items={interpretSustain(m)} />
+          {outcome.tone && <ToneSection t={outcome.tone} />}
           <div className="mt-5">
             <ConfidenceBadge c={confidence} withReasons />
           </div>
@@ -192,5 +196,28 @@ function SustainResults({ outcome, saved, a4, onSave, onRetry }: { outcome: Outc
         </>
       )}
     </Card>
+  );
+}
+
+function ToneSection({ t }: { t: ToneMetrics }) {
+  return (
+    <section className="mt-8 border-t border-ink-700 pt-6" aria-labelledby="tone-h">
+      <h3 id="tone-h" className="mb-1 font-display text-xl text-paper">
+        Tone
+      </h3>
+      <p className="mb-4 text-xs text-paper-mute">Acoustic indicators from the steady part of your note — not a diagnosis.</p>
+      <div className="mb-5 grid grid-cols-2 gap-3 md:grid-cols-4">
+        <MetricTile label="Harmonicity" value={t.hnrDb.toFixed(0)} unit="dB" sub="higher = clearer tone" />
+        <MetricTile label="H1–H2" value={t.h1h2Db.toFixed(1)} unit="dB" sub="breathy ↑ · pressed ↓" />
+        {t.ringDb < RING_FLOOR_DB ? (
+          <MetricTile label="Ring (2–4 kHz)" value="—" sub="no measurable energy" />
+        ) : (
+          <MetricTile label="Ring (2–4 kHz)" value={t.ringDb.toFixed(0)} unit="dB" sub="vs lower spectrum" />
+        )}
+        <MetricTile label="Brightness" value={(t.brightnessHz / 1000).toFixed(2)} unit="kHz" sub="spectral centroid" />
+      </div>
+      <ObservationList items={interpretTone(t)} />
+      <p className="mt-4 rounded-xl border border-ink-600 p-3 text-xs text-paper-mute">{TONE_CAVEAT}</p>
+    </section>
   );
 }

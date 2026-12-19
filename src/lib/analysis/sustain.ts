@@ -32,6 +32,9 @@ export interface SustainMetrics {
   stabilityCents: number;
   vibrato: VibratoMetrics;
   medianClarity: number;
+  /** Time span (engine clock) of the analysed core, after trimming onset and release. */
+  coreStart: number;
+  coreEnd: number;
 }
 
 export const SUSTAIN_MIN_SEC = 1.0;
@@ -87,5 +90,7 @@ export function analyseSustain(frames: PitchFrame[], opts: { targetMidi?: number
     stabilityCents: sd(wander),
     vibrato: vib,
     medianClarity: median(core.map((f) => f.clarity)),
+    coreStart: core[0].t,
+    coreEnd: core[core.length - 1].t,
   };
 }

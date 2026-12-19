@@ -45,7 +45,7 @@ export const EXERCISES: Record<ExerciseId, ExerciseInfo> = {
     tagline: "Hold one note as steadily as you comfortably can.",
     minutes: 2,
     what: "Choose a comfortable note (or your Sa), take a relaxed breath, and hold it on “ah” for as long as is easy — up to 20 seconds.",
-    why: "A held note reveals pitch stability, drift over the breath, and vibrato. Over time it's a simple indicator of how evenly you manage your air.",
+    why: "A held note reveals pitch stability, drift over the breath, vibrato and tone quality. Over time it's a simple indicator of how evenly you manage your air.",
     how: [
       "Pick a target note on the keyboard or use a note you sing. A target is optional — without one, only stability and vibrato are measured.",
       "Breathe low and easy, then start the note gently.",
@@ -54,7 +54,7 @@ export const EXERCISES: Record<ExerciseId, ExerciseInfo> = {
     reps: "Two or three holds, with a 30-second rest between them.",
     listenFor: ["An even tone from start to finish", "Pitch that doesn't sag as your air runs low"],
     avoid: ["Squeezing out the last seconds — stop while it still feels easy", "Forcing vibrato; let it appear (or not) on its own"],
-    measures: ["Phonation length", "Stability & drift", "Vibrato rate and extent", "Offset from target"],
+    measures: ["Phonation length", "Stability & drift", "Vibrato rate and extent", "Offset from target", "Tone indicators"],
   },
   range: {
     id: "range",

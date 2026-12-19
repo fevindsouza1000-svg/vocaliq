@@ -16,7 +16,7 @@ AI-powered personal vocal coach. Browser-based assessment (microphone + optional
 
 - Next.js 16 (App Router, Turbopack, `cacheComponents` on) — this version differs from older Next; check `node_modules/next/dist/docs/` before using unfamiliar APIs.
 - React 19, TypeScript strict, Tailwind CSS v4 (tokens in `src/app/globals.css` `@theme`), `motion` (Framer Motion) for transitions, `lucide-react` icons.
-- Audio: Web Audio API, AudioWorklet capture (`public/worklets/capture-processor.js`), `pitchy` (McLeod Pitch Method). Planned: Meyda (tone features).
+- Audio: Web Audio API, AudioWorklet capture (`public/worklets/capture-processor.js`), `pitchy` (McLeod Pitch Method), `fft.js` for tone spectra (custom F0-aware features; Meyda deliberately not used).
 - Camera (Phase 3): MediaPipe Tasks Vision (Face/Pose Landmarker), lazy-loaded.
 - Persistence: local-first `localStorage` (`src/lib/storage/local-store.ts`); Supabase planned (`supabase/schema.sql`, not applied).
 - Tests: Vitest (`npm test`) for pure modules.
@@ -43,7 +43,7 @@ src/
   hooks/                       useMicrophone (+useEngineSnapshot), useCamera, useStore (profile/equipment)
   lib/
     audio/                     notes (math, sargam), pitch (PitchTracker, trackPitch), level, mic (MicSession + worklet), engine (AnalysisEngine: per-chunk F0, takes), tone (reference note, Drone, playSamples)
-    analysis/                  pure metrics over PitchFrame[]: segments, stats, sustain, vibrato, match, range, confidence
+    analysis/                  pure metrics over PitchFrame[] (+ samples for tone): segments, stats, sustain, vibrato, tone, match, range, confidence
     exercises/                 catalog (coaching content), types (saved results), interpret (plain-language rules), history, build
     camera/                    CameraSession
     assessment/plan.ts         the 10 assessment steps + required features
@@ -80,4 +80,4 @@ E2E (Playwright, against a running build): `python3 scripts/make-test-voice.py`,
 
 ## Status / next steps
 
-Phase 1 done. Phase 2 core done: worklet capture, take recording/playback, pitch matching, sustained note + vibrato, range glide, confidence model, saved-results history, Progress trend charts, My Voice "measured so far". Next, in order (see docs/ARCHITECTURE.md §8): real-voice validation corpus → Meyda tone features → guided assessment runner chaining exercises → tessitura → vocal profile → rule-based routine → LLM coach (`/api/coach`, key server-side) → camera landmarks (Phase 3).
+Phases 1 and 2 done: worklet capture, take recording/playback, pitch matching, sustained note + vibrato + tone features, range glide, confidence model, saved-results history, Progress trend charts, My Voice "measured so far". Tone metrics are microphone-dependent — always present the same-mic caveat. Next, in order (see docs/ARCHITECTURE.md §8): real-voice validation corpus → guided assessment runner chaining exercises → tessitura → vocal profile → rule-based routine → LLM coach (`/api/coach`, key server-side) → camera landmarks (Phase 3).
