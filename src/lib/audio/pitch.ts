@@ -1,0 +1,70 @@
+/**
+ * Fundamental frequency (F0) tracking.
+ *
+ * Uses the McLeod Pitch Method (via `pitchy`), which is robust for the
+ * voice and returns a clarity score we use to reject unvoiced/noisy frames.
+ * Frames are rejected (freq = null) rather than guessed: VocalIQ never
+ * reports a pitch it did not measure.
+ */
+import { PitchDetector } from "pitchy";
+import { rms } from "./level";
+
+export interface PitchFrame {
+  /** Seconds since tracker start (caller-supplied clock). */
+  t: number;
+  /** Detected F0 in Hz, or null when no reliable pitch was found. */
+  freq: number | null;
+  /** 0..1 periodicity clarity reported by the detector. */
+  clarity: number;
+  /** Linear RMS level of the frame. */
+  rms: number;
+}
+
+export interface PitchTrackerOptions {
+  /** Frames below this clarity are treated as unvoiced. */
+  minClarity?: number;
+  /** Frames quieter than this linear RMS are treated as silence. */
+  minRms?: number;
+  /** Plausible singing F0 range. */
+  minFreq?: number;
+  maxFreq?: number;
+}
+
+export const DEFAULT_PITCH_OPTIONS: Required<PitchTrackerOptions> = {
+  minClarity: 0.9,
+  minRms: 0.01, // ≈ -40 dBFS
+  minFreq: 60, // below a bass's low C2 (65 Hz)
+  maxFreq: 1600, // above soprano high G6 (1568 Hz)
+};
+
+export class PitchTracker {
+  private detector: PitchDetector<Float32Array>;
+  private opts: Required<PitchTrackerOptions>;
+  readonly frameSize: number;
+
+  constructor(frameSize: number, opts: PitchTrackerOptions = {}) {
+    this.frameSize = frameSize;
+    this.detector = PitchDetector.forFloat32Array(frameSize);
+    this.opts = { ...DEFAULT_PITCH_OPTIONS, ...opts };
+  }
+
+  analyse(frame: Float32Array, sampleRate: number, t: number): PitchFrame {
+    const level = rms(frame);
+    if (level < this.opts.minRms) return { t, freq: null, clarity: 0, rms: level };
+    const [freq, clarity] = this.detector.findPitch(frame, sampleRate);
+    const valid =
+      clarity >= this.opts.minClarity &&
+      Number.isFinite(freq) &&
+      freq >= this.opts.minFreq &&
+      freq <= this.opts.maxFreq;
+    return { t, freq: valid ? freq : null, clarity, rms: level };
+  }
+}
+
+/** Median of the voiced frequencies in a short window — removes single-frame glitches for display. */
+export function medianFreq(frames: PitchFrame[]): number | null {
+  const v = frames.map((f) => f.freq).filter((f): f is number => f !== null).sort((a, b) => a - b);
+  if (v.length === 0) return null;
+  const mid = v.length >> 1;
+  return v.length % 2 ? v[mid] : (v[mid - 1] + v[mid]) / 2;
+}

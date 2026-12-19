@@ -1,0 +1,50 @@
+import { describe, it, expect } from "vitest";
+import { PitchTracker, medianFreq } from "../pitch";
+import { nearestNote } from "../notes";
+
+const SR = 48000;
+const N = 2048;
+
+/** Voice-like test signal: fundamental + decaying harmonics + optional noise. */
+function voiced(f0: number, { noise = 0, amp = 0.3, phase = 0 } = {}): Float32Array {
+  const out = new Float32Array(N);
+  let seed = 12345;
+  const rand = () => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff) * 2 - 1;
+  for (let i = 0; i < N; i++) {
+    const t = i / SR;
+    let s = 0;
+    for (let h = 1; h <= 6; h++) s += Math.sin(2 * Math.PI * f0 * h * t + phase * h) / h;
+    out[i] = amp * 0.5 * s + noise * rand();
+  }
+  return out;
+}
+
+describe("PitchTracker", () => {
+  const tracker = new PitchTracker(N);
+  it.each([82.41, 110, 196, 261.63, 440, 659.25, 987.77])("detects %f Hz within 5 cents", (f) => {
+    const r = tracker.analyse(voiced(f), SR, 0);
+    expect(r.freq).not.toBeNull();
+    expect(Math.abs(1200 * Math.log2(r.freq! / f))).toBeLessThan(5);
+  });
+  it("names the detected note", () => {
+    const r = tracker.analyse(voiced(220), SR, 0);
+    expect(nearestNote(r.freq!).name).toBe("A3");
+  });
+  it("tolerates moderate noise", () => {
+    const r = tracker.analyse(voiced(330, { noise: 0.02 }), SR, 0);
+    expect(r.freq).not.toBeNull();
+    expect(Math.abs(1200 * Math.log2(r.freq! / 330))).toBeLessThan(10);
+  });
+  it("rejects silence", () => {
+    expect(tracker.analyse(new Float32Array(N), SR, 0).freq).toBeNull();
+  });
+  it("rejects broadband noise instead of guessing", () => {
+    const noise = voiced(1, { amp: 0, noise: 0.3 });
+    expect(tracker.analyse(noise, SR, 0).freq).toBeNull();
+  });
+  it("median smooths out a glitch frame", () => {
+    const frames = [220, 221, 440, 219, 220].map((f, i) => ({ t: i, freq: f, clarity: 1, rms: 0.1 }));
+    expect(medianFreq(frames)).toBe(220);
+    expect(medianFreq([{ t: 0, freq: null, clarity: 0, rms: 0 }])).toBeNull();
+  });
+});

@@ -1,0 +1,170 @@
+"use client";
+import Link from "next/link";
+import { ArrowRight, AudioWaveform, Check, Drum, Mic2, Lock } from "lucide-react";
+import { useProfile, useEquipmentCheck } from "@/hooks/useStore";
+import { ButtonLink, Card, CardTitle, Eyebrow, Pill, cx } from "@/components/ui/primitives";
+import { FeatureList } from "@/components/ui/FeatureList";
+import { EXPERIENCE_OPTIONS, GOAL_OPTIONS, STYLE_OPTIONS, labelFor } from "@/lib/profile/types";
+
+function greeting(): string {
+  const h = new Date().getHours();
+  return h < 5 ? "Late session" : h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
+}
+
+export function DashboardView() {
+  const profile = useProfile();
+  const equipment = useEquipmentCheck();
+
+  if (profile === undefined) return <div className="h-96 animate-pulse rounded-2xl bg-ink-900" aria-busy="true" />;
+  if (profile === null) return <Welcome />;
+
+  const micDone = equipment?.noiseFloorDbfs != null;
+  const camDone = !profile.cameraAnalysis || equipment?.cameraOk;
+
+  return (
+    <div>
+      <header className="mb-10">
+        <Eyebrow className="mb-3">{greeting()}</Eyebrow>
+        <h1 className="font-display text-4xl leading-[1.05] sm:text-5xl">
+          {profile.displayName}, <span className="italic text-paper-dim">let&apos;s hear your voice.</span>
+        </h1>
+      </header>
+
+      <div className="grid gap-5 lg:grid-cols-3">
+        {/* Next steps */}
+        <Card className="lg:col-span-2">
+          <CardTitle aside={<Pill tone="brass">Getting started</Pill>}>Your next steps</CardTitle>
+          <ol className="flex flex-col gap-1">
+            <StepRow n={1} done label="Create your singer profile" />
+            <StepRow n={2} done={micDone} label="Check your microphone and room noise" href="/assessment#equipment" />
+            {profile.cameraAnalysis && <StepRow n={3} done={!!camDone} label="Check camera framing" href="/assessment#equipment" />}
+            <StepRow n={profile.cameraAnalysis ? 4 : 3} done={false} locked label="Take the guided vocal assessment" note="In development" />
+            <StepRow n={profile.cameraAnalysis ? 5 : 4} done={false} locked label="Receive your personalised routine" note="Needs assessment" />
+          </ol>
+        </Card>
+
+        {/* Today */}
+        <Card>
+          <CardTitle>Today&apos;s training</CardTitle>
+          <div className="flex items-baseline gap-2">
+            <span className="font-display text-6xl text-paper tabular">{profile.dailyMinutes}</span>
+            <span className="text-paper-mute">minute budget</span>
+          </div>
+          <p className="mt-4 text-sm leading-relaxed text-paper-dim">
+            Your routine will be generated from your assessment results, not a generic template. Until then, use the Practice Studio for live pitch work against a reference.
+          </p>
+          <ButtonLink href="/studio" variant="secondary" className="mt-5 w-full">
+            <Mic2 size={16} /> Open Practice Studio
+          </ButtonLink>
+        </Card>
+
+        {/* Quick tools */}
+        <Link href="/studio" className="group">
+          <Card className="h-full transition-colors group-hover:border-ink-500">
+            <AudioWaveform className="mb-6 text-brass" strokeWidth={1.4} />
+            <h3 className="font-display text-2xl">Live pitch</h3>
+            <p className="mt-1 text-sm text-paper-mute">See your pitch, note and cents in real time.</p>
+          </Card>
+        </Link>
+        <Link href="/studio#drone" className="group">
+          <Card className="h-full transition-colors group-hover:border-ink-500">
+            <Drum className="mb-6 text-brass" strokeWidth={1.4} />
+            <h3 className="font-display text-2xl">Sa drone &amp; reference notes</h3>
+            <p className="mt-1 text-sm text-paper-mute">Practise sustained swaras or match notes against a steady tonic.</p>
+          </Card>
+        </Link>
+        <Card>
+          <h3 className="mb-3 font-display text-2xl">Your profile</h3>
+          <div className="flex flex-wrap gap-1.5">
+            <Pill>{labelFor(EXPERIENCE_OPTIONS, profile.experience)}</Pill>
+            {profile.styles.map((s) => (
+              <Pill key={s}>{labelFor(STYLE_OPTIONS, s)}</Pill>
+            ))}
+          </div>
+          <p className="mt-4 text-xs uppercase tracking-[0.16em] text-paper-faint">Goals</p>
+          <p className="mt-1 text-sm text-paper-dim">{profile.goals.map((g) => labelFor(GOAL_OPTIONS, g)).join(" · ")}</p>
+          <Link href="/settings" className="mt-4 inline-block text-xs text-brass hover:underline">
+            Edit profile
+          </Link>
+        </Card>
+
+        <Card className="lg:col-span-3">
+          <CardTitle aside={<span className="text-xs text-paper-mute">We label what isn&apos;t built yet — no simulated results.</span>}>What works today</CardTitle>
+          <div className="grid gap-x-10 md:grid-cols-2">
+            <FeatureList ids={["onboarding", "micCheck", "cameraCheck", "livePitch", "referenceTones", "pitchAccuracy", "sustainedNote", "vibrato", "toneFeatures"]} />
+            <FeatureList ids={["range", "faceLandmarks", "posture", "tongueVisibility", "guidedAssessment", "vocalProfile", "aiCoach", "routines", "progress"]} />
+          </div>
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+function StepRow({ n, done, label, href, locked, note }: { n: number; done: boolean; label: string; href?: string; locked?: boolean; note?: string }) {
+  const inner = (
+    <div className={cx("flex items-center gap-4 rounded-xl px-3 py-3", href && !done && "hover:bg-ink-850")}>
+      <span
+        className={cx(
+          "flex h-8 w-8 shrink-0 items-center justify-center rounded-full border font-mono text-xs",
+          done ? "border-tune/40 bg-tune/10 text-tune" : locked ? "border-ink-600 text-paper-faint" : "border-brass/50 text-brass",
+        )}
+      >
+        {done ? <Check size={14} /> : locked ? <Lock size={12} /> : n}
+      </span>
+      <span className={cx("flex-1 text-[15px]", done ? "text-paper-mute line-through decoration-ink-500" : locked ? "text-paper-mute" : "text-paper")}>{label}</span>
+      {note && <span className="text-xs text-paper-faint">{note}</span>}
+      {href && !done && <ArrowRight size={16} className="text-paper-mute" />}
+    </div>
+  );
+  return <li>{href && !done ? <Link href={href}>{inner}</Link> : inner}</li>;
+}
+
+function Welcome() {
+  return (
+    <div className="grid items-center gap-10 py-6 lg:grid-cols-[1.1fr_1fr] lg:py-16">
+      <div>
+        <Eyebrow className="mb-5">AI-assisted vocal coaching</Eyebrow>
+        <h1 className="font-display text-5xl leading-[1.02] sm:text-6xl">
+          Listen to your voice.
+          <br />
+          <span className="italic text-paper-dim">Understand your technique.</span>
+          <br />
+          Build a better voice.
+        </h1>
+        <p className="mt-6 max-w-lg text-[15px] leading-relaxed text-paper-dim">
+          VocalIQ measures your pitch, stability and technique in the browser, then shapes daily practice around what it actually hears. No account required — your recordings never leave this device unless you choose.
+        </p>
+        <div className="mt-8 flex flex-wrap gap-3">
+          <ButtonLink href="/onboarding">
+            Set up your studio <ArrowRight size={16} />
+          </ButtonLink>
+          <ButtonLink href="/studio" variant="secondary">
+            Try live pitch first
+          </ButtonLink>
+        </div>
+      </div>
+      <HeroCurve />
+    </div>
+  );
+}
+
+/** Decorative, clearly illustrative pitch contour (not data). */
+function HeroCurve() {
+  return (
+    <div className="relative rounded-2xl border border-ink-700 bg-ink-900/70 p-6" aria-hidden>
+      <svg viewBox="0 0 400 220" className="h-auto w-full">
+        {Array.from({ length: 9 }).map((_, i) => (
+          <line key={i} x1="0" x2="400" y1={20 + i * 22} y2={20 + i * 22} stroke="rgba(236,230,220,0.06)" />
+        ))}
+        <path
+          d="M10 150 C 40 150, 50 150, 70 148 S 100 108, 130 108 S 160 110, 175 108 S 200 64, 230 64 C 245 63, 250 66, 262 62 C 274 58, 280 66, 292 62 C 304 58, 312 66, 325 62 S 360 108, 390 108"
+          fill="none"
+          stroke="#d4a35a"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+        />
+      </svg>
+      <p className="mt-3 text-xs text-paper-faint">Illustration of a pitch contour with vibrato on a held note.</p>
+    </div>
+  );
+}

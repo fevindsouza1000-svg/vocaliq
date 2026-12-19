@@ -1,36 +1,100 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# VocalIQ
 
-## Getting Started
+**Listen to your voice. Understand your technique. Build a better voice through personalised practice.**
 
-First, run the development server:
+VocalIQ is an AI-assisted vocal coaching app for singers of every level and style — pop, Western classical, Hindustani, gospel, playback and more. It measures your singing in the browser, builds a vocal profile with honest confidence levels, and (in upcoming phases) generates a daily routine from what it actually hears.
+
+## Current status
+
+| Area | Status |
+|---|---|
+| Onboarding & local singer profile | ✅ Available |
+| Microphone check, live level, clipping warning, room noise floor | ✅ Available |
+| Camera preview with framing guide | ✅ Available (no automated analysis yet) |
+| Live pitch: F0, note, cents, scrolling pitch curve, Western/sargam notation | ✅ Available |
+| Reference notes (keyboard) and Sa drone with user-selected tonic | ✅ Available |
+| Global mic/camera indicator, stop-all, auto-stop on tab hide | ✅ Available |
+| Settings: profile edit, A4 reference, permissions status, export & delete data | ✅ Available |
+| Scored exercises, vibrato, range, tone features | 🔜 Phase 2 |
+| Mouth/jaw/posture analysis (MediaPipe) | 🔜 Phase 3 |
+| Guided assessment, vocal profile, AI coach | 🔜 Phase 4 |
+| Personalised routines, progress tracking, optional cloud sync | 🔜 Phase 5 |
+
+Features that aren't built are labelled in the app. Nothing is simulated.
+
+See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the technical proposal, feasibility analysis, limitations and roadmap.
+
+## Requirements
+
+- Node.js 20.9+ (tested on 22)
+- A current Chromium, Firefox or Safari browser. Microphone/camera APIs require **https or localhost**.
+
+## Install & run
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000. For accurate measurements use headphones (so reference tones and the drone aren't picked up) and a wired or USB microphone.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Command | Purpose |
+|---|---|
+| `npm run dev` | Development server |
+| `npm run build` | Production build |
+| `npm start` | Serve the production build |
+| `npm test` | Unit tests (Vitest) for pitch detection, note maths, levels |
+| `npm run lint` | ESLint |
 
-## Learn More
+## Privacy
 
-To learn more about Next.js, take a look at the following resources:
+- No account needed. Your profile and checks are stored in this browser only (`localStorage`).
+- The microphone and camera turn on only when you press Start, show a red indicator while active, and stop when you leave the page or switch tabs.
+- Audio and video are analysed on your device. Nothing is recorded or uploaded.
+- Settings → *Delete all local data* erases everything VocalIQ stored.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Deploy
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+VocalIQ is a standard Next.js app and currently needs no server secrets.
 
-## Deploy on Vercel
+**Vercel:** import the repository, keep the defaults (`next build`), deploy. HTTPS is automatic, which the microphone requires.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+**Self-hosted:**
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npm ci && npm run build && npm start
+```
+
+Serve behind HTTPS (e.g. a reverse proxy with TLS).
+
+When later phases add the AI coach and cloud sync, configure these server-side environment variables (never `NEXT_PUBLIC_`):
+
+```
+LLM_API_KEY=...                 # AI coaching (Phase 4)
+SUPABASE_URL=...                # optional sync (Phase 5)
+SUPABASE_ANON_KEY=...
+```
+
+## Safety
+
+VocalIQ is a practice tool, not a medical device. Acoustic measurements are indicators, not diagnoses. Stop if singing hurts, and see an ENT or voice clinician if hoarseness, pain or loss of range persists for more than two weeks.
+
+## End-to-end smoke test
+
+Feeds a synthetic 220 Hz voice into Chromium's fake microphone and drives onboarding, equipment checks, live pitch, drone, navigation (capture must stop) and data deletion. Requires Playwright.
+
+```bash
+python3 scripts/make-test-voice.py
+```
+
+```bash
+npm run build && npm start
+```
+
+```bash
+node scripts/e2e-smoke.cjs
+```
+
+Screenshots are written to `test-results/shots/`.

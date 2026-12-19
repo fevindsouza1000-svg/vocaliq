@@ -1,0 +1,37 @@
+/**
+ * Single source of truth for feature availability. The UI reads this so that
+ * unimplemented features are always labelled honestly — never simulated.
+ * Update a status only when the feature is implemented AND tested.
+ */
+export type FeatureStatus = "available" | "in-development" | "planned";
+
+export interface Feature {
+  id: string;
+  label: string;
+  phase: number;
+  status: FeatureStatus;
+}
+
+export const FEATURES = {
+  onboarding: { id: "onboarding", label: "Onboarding & singer profile", phase: 1, status: "available" },
+  micCheck: { id: "micCheck", label: "Microphone check & room noise floor", phase: 1, status: "available" },
+  cameraCheck: { id: "cameraCheck", label: "Camera preview & framing guide", phase: 1, status: "available" },
+  livePitch: { id: "livePitch", label: "Live pitch detection (F0, note, cents)", phase: 2, status: "available" },
+  referenceTones: { id: "referenceTones", label: "Reference notes & Sa drone", phase: 2, status: "available" },
+  pitchAccuracy: { id: "pitchAccuracy", label: "Pitch-matching accuracy scoring", phase: 2, status: "planned" },
+  sustainedNote: { id: "sustainedNote", label: "Sustained-note & stability analysis", phase: 2, status: "planned" },
+  vibrato: { id: "vibrato", label: "Vibrato rate & extent", phase: 2, status: "planned" },
+  toneFeatures: { id: "toneFeatures", label: "Tone features (brightness, HNR, breathiness)", phase: 2, status: "planned" },
+  range: { id: "range", label: "Observed range & comfortable tessitura", phase: 2, status: "planned" },
+  faceLandmarks: { id: "faceLandmarks", label: "Mouth & jaw analysis (MediaPipe)", phase: 3, status: "planned" },
+  posture: { id: "posture", label: "Head, neck & shoulder posture", phase: 3, status: "planned" },
+  tongueVisibility: { id: "tongueVisibility", label: "Visible tongue observation (when visible)", phase: 3, status: "planned" },
+  guidedAssessment: { id: "guidedAssessment", label: "Guided 10-step assessment", phase: 4, status: "planned" },
+  vocalProfile: { id: "vocalProfile", label: "Vocal profile with confidence levels", phase: 4, status: "planned" },
+  aiCoach: { id: "aiCoach", label: "AI coaching interpretation", phase: 4, status: "planned" },
+  routines: { id: "routines", label: "Personalised daily routines", phase: 5, status: "planned" },
+  progress: { id: "progress", label: "Progress history & comparisons", phase: 5, status: "planned" },
+  cloudSync: { id: "cloudSync", label: "Optional account & cloud sync", phase: 5, status: "planned" },
+} as const satisfies Record<string, Feature>;
+
+export type FeatureId = keyof typeof FEATURES;
