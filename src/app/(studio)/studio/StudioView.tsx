@@ -1,8 +1,10 @@
 "use client";
 import { useState } from "react";
 import { useProfile, updateProfile } from "@/hooks/useStore";
-import { PageHeader, Card, CardTitle, cx } from "@/components/ui/primitives";
-import { FeatureList } from "@/components/ui/FeatureList";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import { PageHeader, cx } from "@/components/ui/primitives";
+import { EXERCISES, EXERCISE_ORDER } from "@/lib/exercises/catalog";
 import { LiveTuner } from "@/components/studio/LiveTuner";
 import { DronePanel } from "@/components/studio/DronePanel";
 import { DEFAULT_A4 } from "@/lib/audio/notes";
@@ -30,7 +32,7 @@ export function StudioView() {
   return (
     <div>
       <PageHeader eyebrow="Practice Studio" title={<>Sing, <span className="italic text-paper-dim">and see it.</span></>}>
-        Live pitch detection runs entirely in your browser. Use the keyboard for reference notes or the drone to practise against your Sa.
+        Measured exercises save results you can track over time. Below them, free practice with live pitch, reference notes and a drone for your Sa. Everything runs in your browser.
       </PageHeader>
 
       <div className="mb-5 flex items-center gap-3">
@@ -51,15 +53,29 @@ export function StudioView() {
         {notation === "sargam" && saMidi == null && <span className="text-xs text-warn">Choose your Sa below to see swaras.</span>}
       </div>
 
+      <section id="exercises" className="mb-8 scroll-mt-20">
+        <div className="grid gap-3 md:grid-cols-3">
+          {EXERCISE_ORDER.map((id) => {
+            const e = EXERCISES[id];
+            return (
+              <Link key={id} href={e.href} className="group rounded-2xl border border-ink-700 bg-ink-900/80 p-5 transition-colors hover:border-ink-500">
+                <div className="mb-6 flex items-center justify-between">
+                  <span className="text-[11px] uppercase tracking-[0.16em] text-paper-mute">Measured exercise · {e.minutes} min</span>
+                  <ArrowRight size={16} className="text-paper-mute transition-transform group-hover:translate-x-0.5" />
+                </div>
+                <h3 className="font-display text-2xl text-paper">{e.title}</h3>
+                <p className="mt-1 text-sm text-paper-mute">{e.tagline}</p>
+                <p className="mt-4 text-xs text-paper-faint">{e.measures.join(" · ")}</p>
+              </Link>
+            );
+          })}
+        </div>
+      </section>
+
       <div className="grid gap-5 xl:grid-cols-[1fr_320px]">
         <LiveTuner a4={a4} notation={notation} saMidi={saMidi} />
         <div className="flex flex-col gap-5">
           <DronePanel a4={a4} saMidi={saMidi} onSaChange={setSa} />
-          <Card>
-            <CardTitle>Guided exercises</CardTitle>
-            <p className="mb-3 text-sm text-paper-dim">Scored exercises are being built on the live pitch engine.</p>
-            <FeatureList ids={["pitchAccuracy", "sustainedNote", "vibrato", "range"]} />
-          </Card>
         </div>
       </div>
     </div>

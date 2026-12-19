@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { UserRound } from "lucide-react";
 import { PageHeader, Card, ButtonLink, EmptyState } from "@/components/ui/primitives";
 import { FeatureList } from "@/components/ui/FeatureList";
+import { MeasuredSoFar } from "@/components/voice/MeasuredSoFar";
 
 export const metadata: Metadata = { title: "My Voice" };
 
@@ -22,12 +23,13 @@ export default function VoicePage() {
       <PageHeader eyebrow="My Voice" title={<>Your vocal profile</>}>
         Built from your assessment. Every measurement will show how confident we are and when there wasn&apos;t enough data to say.
       </PageHeader>
+      <MeasuredSoFar />
       <EmptyState
         icon={<UserRound size={28} strokeWidth={1.4} />}
-        title="No vocal profile yet"
+        title="Full vocal profile not available yet"
         action={<ButtonLink href="/assessment">Go to assessment</ButtonLink>}
       >
-        Your profile appears once you complete the guided assessment. The assessment engine is in development; meanwhile, run the equipment check so you&apos;re ready.
+        Your profile appears once you complete the guided assessment, which is in development. Meanwhile, the measured exercises in the Practice Studio save real results that will feed into it.
       </EmptyState>
 
       <div className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -41,7 +43,7 @@ export default function VoicePage() {
 
       <Card className="mt-10">
         <h3 className="mb-2 font-display text-xl">Build status</h3>
-        <FeatureList ids={["range", "pitchAccuracy", "toneFeatures", "vibrato", "faceLandmarks", "vocalProfile"]} />
+        <FeatureList ids={["pitchAccuracy", "sustainedNote", "vibrato", "range", "tessitura", "toneFeatures", "faceLandmarks", "vocalProfile"]} />
       </Card>
     </div>
   );

@@ -1,10 +1,13 @@
 /**
- * Real-time analysis loop over a MicSession.
+ * Real-time analysis driven by the capture worklet.
  *
- * Runs on requestAnimationFrame, analyses each analyser frame for level and
- * pitch, keeps a rolling history, and notifies subscribers. Visualisations
- * read `history` directly in their own draw loop; React readouts subscribe
- * and throttle. Nothing here is persisted.
+ * Every worklet chunk (hop = 512 samples ≈ 10.7 ms at 48 kHz) shifts a
+ * sliding window and runs pitch detection, so F0 frames are evenly spaced in
+ * sample time — required for vibrato and stability metrics. Frame time `t`
+ * is seconds of audio since the engine started (end of analysis window).
+ *
+ * Takes: beginTake()/endTake() capture the raw samples and F0 frames for an
+ * exercise in memory only. Nothing here is persisted or uploaded.
  */
 import type { MicSession } from "./mic";
 import { PitchTracker, medianFreq, type PitchFrame, type PitchTrackerOptions } from "./pitch";
@@ -13,50 +16,101 @@ export interface EngineSnapshot {
   frame: PitchFrame;
   /** Median-smoothed F0 over the last few frames (display use). */
   smoothedFreq: number | null;
-  /** Latest raw time-domain buffer (reused; copy if you keep it). */
+  /** Current analysis window (reused buffer; copy if you keep it). */
   waveform: Float32Array;
 }
 
+export interface Take {
+  samples: Float32Array;
+  frames: PitchFrame[];
+  sampleRate: number;
+  startT: number;
+  endT: number;
+}
+
 export class AnalysisEngine {
+  /** Rolling history for live displays. */
   readonly history: PitchFrame[] = [];
+  readonly sampleRate: number;
   private tracker: PitchTracker;
-  private raf = 0;
-  private t0 = 0;
+  private window: Float32Array;
+  private filled = 0;
+  private samplesSeen = 0;
   private listeners = new Set<(s: EngineSnapshot) => void>();
   private last: EngineSnapshot | null = null;
+  private unsubChunk: (() => void) | null = null;
+  private take: { chunks: Float32Array[]; frames: PitchFrame[]; startT: number; maxSamples: number; n: number } | null = null;
 
   constructor(
     private session: MicSession,
     private historySeconds = 10,
     opts?: PitchTrackerOptions,
   ) {
-    this.tracker = new PitchTracker(session.analyser.fftSize, opts);
+    const frameSize = session.analyser.fftSize;
+    this.sampleRate = session.sampleRate;
+    this.tracker = new PitchTracker(frameSize, opts);
+    this.window = new Float32Array(frameSize);
   }
 
   start(): void {
-    this.t0 = performance.now();
-    const tick = () => {
-      if (!this.session.active) return;
-      const buf = this.session.readFrame();
-      const t = (performance.now() - this.t0) / 1000;
-      const frame = this.tracker.analyse(buf, this.session.sampleRate, t);
-      this.history.push(frame);
-      while (this.history.length && this.history[0].t < t - this.historySeconds) this.history.shift();
-      const recent = this.history.slice(-5);
-      const snap: EngineSnapshot = { frame, smoothedFreq: frame.freq === null ? null : medianFreq(recent), waveform: buf };
-      this.last = snap;
-      this.listeners.forEach((l) => l(snap));
-      this.raf = requestAnimationFrame(tick);
-    };
-    this.raf = requestAnimationFrame(tick);
+    this.unsubChunk = this.session.onChunk((c) => this.onChunk(c));
+  }
+
+  /** Exposed for tests and offline feeding. */
+  onChunk(chunk: Float32Array): void {
+    const N = this.window.length;
+    const len = Math.min(chunk.length, N);
+    this.window.copyWithin(0, len);
+    this.window.set(chunk.subarray(chunk.length - len), N - len);
+    this.samplesSeen += chunk.length;
+    this.filled = Math.min(N, this.filled + chunk.length);
+
+    if (this.take && this.take.n < this.take.maxSamples) {
+      this.take.chunks.push(chunk.slice());
+      this.take.n += chunk.length;
+    }
+    if (this.filled < N) return;
+
+    const t = this.samplesSeen / this.sampleRate;
+    const frame = this.tracker.analyse(this.window, this.sampleRate, t);
+    this.history.push(frame);
+    while (this.history.length && this.history[0].t < t - this.historySeconds) this.history.shift();
+    if (this.take) this.take.frames.push(frame);
+
+    const snap: EngineSnapshot = { frame, smoothedFreq: frame.freq === null ? null : medianFreq(this.history.slice(-5)), waveform: this.window };
+    this.last = snap;
+    this.listeners.forEach((l) => l(snap));
   }
 
   get latest(): EngineSnapshot | null {
     return this.last;
   }
 
+  /** Seconds of audio processed (the engine's clock). */
   get elapsed(): number {
-    return (performance.now() - this.t0) / 1000;
+    return this.samplesSeen / this.sampleRate;
+  }
+
+  get recording(): boolean {
+    return this.take !== null;
+  }
+
+  /** Start keeping samples and frames in memory (max `maxSeconds`). */
+  beginTake(maxSeconds = 60): void {
+    this.take = { chunks: [], frames: [], startT: this.elapsed, maxSamples: Math.round(maxSeconds * this.sampleRate), n: 0 };
+  }
+
+  endTake(): Take | null {
+    const tk = this.take;
+    this.take = null;
+    if (!tk) return null;
+    const samples = new Float32Array(tk.n);
+    let o = 0;
+    for (const c of tk.chunks) {
+      samples.set(c, o);
+      o += c.length;
+    }
+    return { samples, frames: tk.frames, sampleRate: this.sampleRate, startT: tk.startT, endT: this.elapsed };
   }
 
   subscribe(fn: (s: EngineSnapshot) => void): () => void {
@@ -65,7 +119,9 @@ export class AnalysisEngine {
   }
 
   stop(): void {
-    cancelAnimationFrame(this.raf);
+    this.unsubChunk?.();
+    this.unsubChunk = null;
+    this.take = null;
     this.listeners.clear();
   }
 }

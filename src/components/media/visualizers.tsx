@@ -169,14 +169,18 @@ export function PianoStrip({
   to = 72,
   activeMidi,
   onKey,
+  highlight,
   className,
 }: {
   from?: number;
   to?: number;
   activeMidi?: number | null;
   onKey?: (midi: number) => void;
+  /** Inclusive [low, high] MIDI span to tint (e.g. an observed range). */
+  highlight?: [number, number] | null;
   className?: string;
 }) {
+  const inSpan = (m: number) => !!highlight && m >= highlight[0] && m <= highlight[1];
   const whites: number[] = [];
   for (let m = from; m <= to; m++) if (!isBlackKey(m)) whites.push(m);
   const ww = 100 / whites.length;
@@ -191,7 +195,7 @@ export function PianoStrip({
           style={{ left: `${i * ww}%`, width: `${ww}%` }}
           className={cx(
             "absolute top-0 h-full rounded-b-md border border-ink-950 transition-colors duration-100",
-            activeMidi === m ? "bg-brass" : "bg-[#d9d2c6] hover:bg-[#ece6dc]",
+            activeMidi === m ? "bg-brass" : inSpan(m) ? "bg-[#e3c48f] hover:bg-[#ecd3a6]" : "bg-[#d9d2c6] hover:bg-[#ece6dc]",
           )}
         >
           {m % 12 === 0 && <span className="absolute bottom-1.5 left-0 right-0 text-center font-mono text-[9px] text-ink-700">{midiToName(m)}</span>}
@@ -205,7 +209,7 @@ export function PianoStrip({
             onClick={() => onKey?.(m + 1)}
             aria-label={`Play ${midiToName(m + 1)}`}
             style={{ left: `${(i + 1) * ww - ww * 0.3}%`, width: `${ww * 0.6}%` }}
-            className={cx("absolute top-0 z-10 h-[60%] rounded-b-md border border-ink-950", activeMidi === m + 1 ? "bg-brass" : "bg-ink-800 hover:bg-ink-600")}
+            className={cx("absolute top-0 z-10 h-[60%] rounded-b-md border border-ink-950", activeMidi === m + 1 ? "bg-brass" : inSpan(m + 1) ? "bg-brass-soft hover:bg-brass" : "bg-ink-800 hover:bg-ink-600")}
           />
         ) : null,
       )}

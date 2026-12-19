@@ -15,7 +15,10 @@ VocalIQ is an AI-assisted vocal coaching app for singers of every level and styl
 | Reference notes (keyboard) and Sa drone with user-selected tonic | ✅ Available |
 | Global mic/camera indicator, stop-all, auto-stop on tab hide | ✅ Available |
 | Settings: profile edit, A4 reference, permissions status, export & delete data | ✅ Available |
-| Scored exercises, vibrato, range, tone features | 🔜 Phase 2 |
+| Measured exercises: pitch matching, sustained note (stability, drift, vibrato), range glide — each with confidence levels and plain-language feedback | ✅ Available |
+| In-memory take playback (audio never saved) and saved-results history | ✅ Available |
+| Progress: practice days, trend charts with setup-change markers, history | ✅ Available |
+| Tone features (brightness, harmonicity) | 🔜 Phase 2 (remaining) |
 | Mouth/jaw/posture analysis (MediaPipe) | 🔜 Phase 3 |
 | Guided assessment, vocal profile, AI coach | 🔜 Phase 4 |
 | Personalised routines, progress tracking, optional cloud sync | 🔜 Phase 5 |
@@ -45,12 +48,13 @@ Open http://localhost:3000. For accurate measurements use headphones (so referen
 | `npm run dev` | Development server |
 | `npm run build` | Production build |
 | `npm start` | Serve the production build |
-| `npm test` | Unit tests (Vitest) for pitch detection, note maths, levels |
+| `npm test` | Unit tests (Vitest): pitch detection, engine, exercise metrics, confidence, interpretation |
 | `npm run lint` | ESLint |
 
 ## Privacy
 
-- No account needed. Your profile and checks are stored in this browser only (`localStorage`).
+- No account needed. Your profile, checks and saved exercise measurements are stored in this browser only (`localStorage`).
+- Exercise recordings are kept in memory so you can play them back, and discarded when you leave the page. Only measurements are saved, and only when you press “Save result”.
 - The microphone and camera turn on only when you press Start, show a red indicator while active, and stop when you leave the page or switch tabs.
 - Audio and video are analysed on your device. Nothing is recorded or uploaded.
 - Settings → *Delete all local data* erases everything VocalIQ stored.
@@ -81,9 +85,9 @@ SUPABASE_ANON_KEY=...
 
 VocalIQ is a practice tool, not a medical device. Acoustic measurements are indicators, not diagnoses. Stop if singing hurts, and see an ENT or voice clinician if hoarseness, pain or loss of range persists for more than two weeks.
 
-## End-to-end smoke test
+## End-to-end tests
 
-Feeds a synthetic 220 Hz voice into Chromium's fake microphone and drives onboarding, equipment checks, live pitch, drone, navigation (capture must stop) and data deletion. Requires Playwright.
+Both scripts feed a synthetic voice (A3 with 5.5 Hz vibrato) into Chromium's fake microphone, so the real audio pipeline is exercised. They require Playwright and a running build.
 
 ```bash
 python3 scripts/make-test-voice.py
@@ -97,4 +101,8 @@ npm run build && npm start
 node scripts/e2e-smoke.cjs
 ```
 
-Screenshots are written to `test-results/shots/`.
+```bash
+node scripts/e2e-exercises.cjs
+```
+
+`e2e-smoke` covers onboarding, equipment checks, live pitch, drone, navigation (capture must stop) and data deletion. `e2e-exercises` runs all three measured exercises and checks the measured vibrato rate, range and pitch-matching offsets. Set `BASE_URL` if the server isn't on port 3000. Screenshots go to `test-results/shots/`.

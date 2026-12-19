@@ -11,7 +11,11 @@
 export interface MicSessionOptions {
   deviceId?: string;
   fftSize?: number;
+  /** Samples per chunk delivered by the capture worklet (= analysis hop). */
+  chunkSize?: number;
 }
+
+export const CAPTURE_WORKLET_URL = "/worklets/capture-processor.js";
 
 export class MicPermissionError extends Error {
   constructor(
@@ -27,18 +31,45 @@ export class MicSession {
   readonly context: AudioContext;
   readonly analyser: AnalyserNode;
   readonly source: MediaStreamAudioSourceNode;
+  readonly chunkSize: number;
+  private worklet: AudioWorkletNode;
+  private sink: GainNode;
+  private chunkListeners = new Set<(chunk: Float32Array) => void>();
   private buf: Float32Array<ArrayBuffer>;
   private stopped = false;
 
-  private constructor(stream: MediaStream, context: AudioContext, fftSize: number) {
+  private constructor(stream: MediaStream, context: AudioContext, fftSize: number, chunkSize: number) {
     this.stream = stream;
     this.context = context;
+    this.chunkSize = chunkSize;
     this.source = context.createMediaStreamSource(stream);
     this.analyser = context.createAnalyser();
     this.analyser.fftSize = fftSize;
     this.analyser.smoothingTimeConstant = 0;
-    this.source.connect(this.analyser); // NOT connected to destination: no monitoring/feedback
+    this.source.connect(this.analyser);
+    // Sample-accurate capture on the audio thread. The worklet outputs silence
+    // into a zero-gain sink (some browsers only process nodes that reach the
+    // destination) — the microphone is never played back through the speakers.
+    this.worklet = new AudioWorkletNode(context, "vocaliq-capture", {
+      numberOfInputs: 1,
+      numberOfOutputs: 1,
+      outputChannelCount: [1],
+      processorOptions: { chunkSize },
+    });
+    this.sink = context.createGain();
+    this.sink.gain.value = 0;
+    this.source.connect(this.worklet);
+    this.worklet.connect(this.sink).connect(context.destination);
+    this.worklet.port.onmessage = (e: MessageEvent<Float32Array>) => {
+      if (!this.stopped) this.chunkListeners.forEach((l) => l(e.data));
+    };
     this.buf = new Float32Array(fftSize);
+  }
+
+  /** Subscribe to raw mono sample chunks (length = chunkSize) from the capture worklet. */
+  onChunk(fn: (chunk: Float32Array) => void): () => void {
+    this.chunkListeners.add(fn);
+    return () => this.chunkListeners.delete(fn);
   }
 
   static async start(opts: MicSessionOptions = {}): Promise<MicSession> {
@@ -62,8 +93,16 @@ export class MicSession {
       throw toMicError(e);
     }
     const context = new AudioContext({ latencyHint: "interactive" });
-    if (context.state === "suspended") await context.resume();
-    return new MicSession(stream, context, opts.fftSize ?? 2048);
+    try {
+      if (context.state === "suspended") await context.resume();
+      if (!context.audioWorklet) throw new Error("AudioWorklet unsupported");
+      await context.audioWorklet.addModule(CAPTURE_WORKLET_URL);
+    } catch {
+      stream.getTracks().forEach((t) => t.stop());
+      await context.close();
+      throw new MicPermissionError("This browser can't run VocalIQ's audio engine (AudioWorklet). Please use a current version of Chrome, Edge, Firefox or Safari.", "unsupported");
+    }
+    return new MicSession(stream, context, opts.fftSize ?? 2048, opts.chunkSize ?? 512);
   }
 
   get sampleRate(): number {
@@ -87,8 +126,11 @@ export class MicSession {
   async stop(): Promise<void> {
     if (this.stopped) return;
     this.stopped = true;
+    this.chunkListeners.clear();
+    this.worklet.port.onmessage = null;
     this.stream.getTracks().forEach((t) => t.stop());
     this.source.disconnect();
+    this.worklet.disconnect();
     if (this.context.state !== "closed") await this.context.close();
   }
 }

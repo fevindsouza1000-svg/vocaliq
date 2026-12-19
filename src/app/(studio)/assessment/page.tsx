@@ -10,7 +10,8 @@ export const metadata: Metadata = { title: "Vocal Assessment" };
 
 function stepStatus(requires: (keyof typeof FEATURES)[]): FeatureStatus {
   const s: FeatureStatus[] = requires.map((r) => FEATURES[r].status);
-  if (s.every((x) => x === "available")) return "available";
+  // Measurements may exist before the guided runner does; a step only becomes available with both.
+  if (s.every((x) => x === "available")) return requires.includes("onboarding") || (FEATURES.guidedAssessment.status as FeatureStatus) === "available" ? "available" : "in-development";
   if (s.some((x) => x === "in-development")) return "in-development";
   return "planned";
 }
@@ -45,7 +46,7 @@ export default function AssessmentPage() {
       <section className="mb-12">
         <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
           <Eyebrow>The assessment</Eyebrow>
-          <span className="text-xs text-paper-mute">Steps unlock as their analysis is implemented and tested.</span>
+          <span className="text-xs text-paper-mute">Steps unlock as their analysis is implemented and tested. “In development” steps can already be practised in the Practice Studio.</span>
         </div>
         <ol className="grid gap-3 md:grid-cols-2">
           {ASSESSMENT_STEPS.map((s, i) => (

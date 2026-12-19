@@ -9,6 +9,7 @@
  * tab and component stays consistent; server render sees `undefined`.
  */
 import type { UserProfile } from "@/lib/profile/types";
+import type { ExerciseResult } from "@/lib/exercises/types";
 
 const PREFIX = "vocaliq:v1:";
 const CHANGE_EVENT = "vocaliq:storage";
@@ -16,7 +17,11 @@ const CHANGE_EVENT = "vocaliq:storage";
 export const KEYS = {
   profile: `${PREFIX}profile`,
   equipment: `${PREFIX}equipment`,
+  results: `${PREFIX}results`,
 } as const;
+
+/** Oldest results are dropped beyond this many. */
+export const MAX_RESULTS = 500;
 
 export type StoreKey = (typeof KEYS)[keyof typeof KEYS];
 
@@ -34,6 +39,7 @@ export interface EquipmentCheck {
 interface Schema {
   [KEYS.profile]: UserProfile;
   [KEYS.equipment]: EquipmentCheck;
+  [KEYS.results]: ExerciseResult[];
 }
 
 const cache = new Map<string, { raw: string | null; value: unknown }>();

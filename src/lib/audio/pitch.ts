@@ -68,3 +68,16 @@ export function medianFreq(frames: PitchFrame[]): number | null {
   const mid = v.length >> 1;
   return v.length % 2 ? v[mid] : (v[mid - 1] + v[mid]) / 2;
 }
+
+/**
+ * Offline F0 track over a whole buffer, identical in framing to the live
+ * engine (window `frameSize`, hop `hop`, frame time = end of window).
+ */
+export function trackPitch(samples: Float32Array, sampleRate: number, frameSize = 2048, hop = 512, opts?: PitchTrackerOptions): PitchFrame[] {
+  const tracker = new PitchTracker(frameSize, opts);
+  const out: PitchFrame[] = [];
+  for (let end = frameSize; end <= samples.length; end += hop) {
+    out.push(tracker.analyse(samples.subarray(end - frameSize, end), sampleRate, end / sampleRate));
+  }
+  return out;
+}

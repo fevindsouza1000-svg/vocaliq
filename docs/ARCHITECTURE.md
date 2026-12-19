@@ -1,6 +1,6 @@
 # VocalIQ — Technical Proposal & Architecture
 
-_Status: Phase 1 complete, Phase 2 started (live pitch). Last updated 2026-12-19._
+_Status: Phase 1 complete; Phase 2 core complete (worklet capture, measured exercises, history). Tone features remain. Last updated 2026-12-19._
 
 ## 1. Product analysis
 
@@ -44,7 +44,9 @@ The hard requirement that shapes everything: **no fabricated numbers**. Each out
 |---|---|
 | **Next.js App Router + client-side analysis** | Audio/video never need to leave the device for measurement; latency is lower and privacy is stronger. Server routes are used only for LLM calls and optional sync. |
 | **Local-first storage, accounts optional** | Spec requires use without an account. `lib/storage/local-store.ts` defines the repository; a Supabase adapter implements the same shape later. |
-| **McLeod Pitch Method (`pitchy`)** for F0 | Robust for voice, returns a clarity score used to reject unvoiced frames rather than guess. Tested against synthetic voiced signals (±5 cents, 82–990 Hz). Main-thread rAF at 2048 samples is cheap enough; move to an AudioWorklet if we need every hop (vibrato analysis needs ~100 Hz frame rate — see §6). |
+| **McLeod Pitch Method (`pitchy`)** for F0 | Robust for voice, returns a clarity score used to reject unvoiced frames rather than guess. Tested against synthetic voiced signals (±5 cents, 82–990 Hz). |
+| **AudioWorklet capture, fixed 512-sample hop** (Phase 2) | Screen-refresh (rAF) analysis gave ~60 uneven frames/s. The worklet (`public/worklets/capture-processor.js`) posts raw chunks; the engine runs F0 on every chunk (≈94 evenly spaced frames/s at 48 kHz) and can keep a take's samples in memory for playback. Frame time is the sample clock, not wall time. |
+| **Exercise metrics as pure functions of the F0 track** | `lib/analysis/*` takes `PitchFrame[]` and returns metrics; unit tested with synthetic contours and synthetic audio. The UI only orchestrates capture and displays results. |
 | **Meyda for tone features** (Phase 2) rather than Essentia.js | Meyda is small, pure JS, covers spectral centroid/flatness/rolloff/MFCC. Essentia.js (WASM, ~2 MB, AGPL) is reserved for features Meyda lacks, behind a lazy import, after a licence review. |
 | **MediaPipe Tasks Vision** (Phase 3) | Face Landmarker (478 points + blendshapes like `jawOpen`, `mouthFunnel`) and Pose Landmarker run in-browser via WASM/WebGPU. Lazy-loaded only on visual steps. |
 | **LLM interprets, never measures** | The coach receives a JSON summary (metrics + confidence + context) and returns structured routine/observations validated against a schema and an exercise library. It cannot invent measurements because it never sees raw media and its output is constrained to known exercise IDs. |
@@ -107,7 +109,7 @@ The hard requirement that shapes everything: **no fabricated numbers**. Each out
 | Phase | Scope | Exit criteria |
 |---|---|---|
 | **1 Foundation** ✅ | Project structure, design system, responsive shell, onboarding, dashboard, mic & camera permission flows, live-capture indicator, local storage, feature registry | Builds, lints, unit tests pass; manual E2E with fake devices |
-| **2 Audio analysis** (started) | ✅ live pitch + curve + reference tones + drone. Next: AudioWorklet pitch, pitch-matching exercise, sustained-note stability, vibrato, range, Meyda tone features, recording/playback (in-memory, opt-in save) | Accuracy validated on synthetic + recorded corpus; metrics with confidence |
+| **2 Audio analysis** (core done) | ✅ live pitch, reference tones, drone, AudioWorklet capture, in-memory take recording/playback, pitch-matching / sustained-note / range-glide exercises with confidence, saved-results history and trend charts. Remaining: Meyda tone features; validation on a corpus of real recordings | Accuracy validated on synthetic + recorded corpus; metrics with confidence |
 | **3 Camera analysis** | Face Landmarker + Pose Landmarker, mouth/jaw metrics per vowel, posture, experimental visible-tongue detection | Works in good & poor lighting with honest suppression |
 | **4 Assessment & profile** | Guided 10-step assessment runner, result aggregation, confidence model, vocal profile page, `/api/coach` LLM interpretation | Profile renders only measured fields; LLM output schema-validated |
 | **5 Training & progress** | Exercise library (Beginner/Intermediate/Advanced/Hindustani/Western), routine generator, timers, completion, progress charts, comparison, optional Supabase sync | Routine changes with different assessment inputs |
@@ -115,14 +117,27 @@ The hard requirement that shapes everything: **no fabricated numbers**. Each out
 
 ## 8. Recommended implementation order (next steps)
 
-1. Move pitch tracking into an AudioWorklet (fixed hop) — foundation for vibrato & stability.
-2. Exercise runner abstraction (instructions → reference → capture → analyse → result) with in-memory recording + playback.
-3. Pitch-matching and sustained-note exercises + their metrics and confidence.
-4. Range estimation from scale exercise.
-5. Meyda tone features.
-6. Assessment runner wiring steps 2–8 (microphone-only path first).
-7. Vocal profile page from real results; then rules-based routine; then LLM coach.
-8. Camera landmarks (Phase 3) slot into the same runner.
+Done in Phase 2: worklet capture, take recording/playback, pitch matching, sustained note + vibrato, range glide, confidence model, results history.
+
+1. Record a small corpus of real voices (several voice types, laptop vs USB mic, quiet vs noisy) and check metrics against hand-labelled values; tune thresholds in `confidence.ts` and `interpret.ts`.
+2. Meyda tone features (spectral centroid, flatness, harmonicity/HNR proxy) on the sustained-note take.
+3. Guided assessment runner that chains the existing exercises (microphone-only path first).
+4. Comfortable tessitura from accuracy/stability per pitch band across exercises.
+5. Vocal profile page from real results; then rule-based routine; then LLM coach.
+6. Camera landmarks (Phase 3) slot into the same runner.
+
+## 8a. Phase 2 measurement definitions & known biases
+
+| Metric | Definition | Known limits |
+|---|---|---|
+| Pitch-match error | Mean \|cents\| vs target over steady state (after settling + 200 ms), octave-folded | Reference must not be picked up by mic: analysis starts 250 ms after the reference ends |
+| Settling time | From first clear pitch to the first moment pitch stays within ±50¢ for 200 ms | — |
+| Tendency | Sharp/flat when ≥3 scored notes, \|mean\| ≥10¢ and ≥70% share the sign | — |
+| Phonation | Longest voiced segment, gaps ≤120 ms bridged | An *indicator* of breath management, not a measurement of it |
+| Stability | SD of the slow contour (two 0.5 s boxcars ≈ 1 s triangular) around its linear trend | — |
+| Drift | Slope of that linear trend, cents/s | — |
+| Vibrato | Hysteresis zero-crossings of contour − slow contour in 3–9 Hz; requires ≥3 cycles, ≥8¢ extent, autocorrelation ≥0.3 | **Extent under-reads by ~5–10% near 6 Hz** because the 43 ms pitch window averages the F0 modulation (E2E: true ±15¢ read as ±13¢). Rate is unbiased. |
+| Observed range | Min/max of a 100 ms rolling median within ≥300 ms voiced segments, clarity ≥0.93 | One take; not tessitura and never a voice type |
 
 ## 9. Data model (planned cloud schema)
 

@@ -1,6 +1,7 @@
 "use client";
 import { useSyncExternalStore } from "react";
-import { read, subscribe, write, KEYS, type EquipmentCheck } from "@/lib/storage/local-store";
+import { read, subscribe, write, KEYS, MAX_RESULTS, type EquipmentCheck } from "@/lib/storage/local-store";
+import type { ExerciseResult } from "@/lib/exercises/types";
 import type { UserProfile } from "@/lib/profile/types";
 
 /**
@@ -37,4 +38,21 @@ export function saveEquipmentCheck(patch: Partial<EquipmentCheck>): void {
     checkedAt: new Date().toISOString(),
   };
   write(KEYS.equipment, { ...base, ...patch, checkedAt: new Date().toISOString() });
+}
+
+const EMPTY: ExerciseResult[] = [];
+
+/** Saved exercise results, newest last. `undefined` until hydrated. */
+export function useResults(): ExerciseResult[] | undefined {
+  return useSyncExternalStore(subscribe, () => read(KEYS.results) ?? EMPTY, () => undefined);
+}
+
+export function addResult(r: ExerciseResult): void {
+  const cur = read(KEYS.results) ?? [];
+  write(KEYS.results, [...cur, r].slice(-MAX_RESULTS));
+}
+
+export function deleteResult(id: string): void {
+  const cur = read(KEYS.results) ?? [];
+  write(KEYS.results, cur.filter((r) => r.id !== id));
 }

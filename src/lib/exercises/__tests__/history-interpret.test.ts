@@ -1,0 +1,55 @@
+import { describe, it, expect } from "vitest";
+import { conditionsDiffer, practiceDays } from "../history";
+import { interpretMatch, interpretSustain, interpretRange } from "../interpret";
+import { joinSamples } from "../build";
+import type { ExerciseResult, RecordingConditions } from "../types";
+
+const cond = (p: Partial<RecordingConditions> = {}): RecordingConditions => ({ micLabel: "USB", sampleRate: 48000, noiseFloorDbfs: -65, noiseClass: "quiet", clippingRatio: 0, ...p });
+
+describe("history", () => {
+  it("flags mic or noise-class changes only", () => {
+    expect(conditionsDiffer(cond(), cond({ noiseFloorDbfs: -62 }))).toBe(false);
+    expect(conditionsDiffer(cond(), cond({ micLabel: "Laptop" }))).toBe(true);
+    expect(conditionsDiffer(cond(), cond({ noiseClass: "noisy" }))).toBe(true);
+  });
+  it("counts distinct practice days in a window", () => {
+    const now = new Date(2026, 11, 19, 20);
+    const mk = (d: Date) => ({ createdAt: d.toISOString() }) as ExerciseResult;
+    const rs = [mk(new Date(2026, 11, 19, 9)), mk(new Date(2026, 11, 19, 10)), mk(new Date(2026, 11, 17)), mk(new Date(2026, 11, 1))];
+    expect(practiceDays(rs, 7, now)).toBe(2);
+    expect(practiceDays(rs, 30, now)).toBe(3);
+  });
+});
+
+describe("interpret", () => {
+  it("describes accuracy and a flat tendency", () => {
+    const o = interpretMatch({ trials: 5, scored: 5, meanAbsCents: 28, meanSignedCents: -22, tendency: "flat", medianSettleSec: 0.7, settledTrials: 5, withinTolPct: 50, octaveTrials: 0 });
+    expect(o.some((x) => x.text.includes("flat"))).toBe(true);
+    expect(o.some((x) => x.text.includes("slid"))).toBe(true);
+  });
+  it("doesn't praise settling when most notes never settled", () => {
+    const o = interpretMatch({ trials: 5, scored: 5, meanAbsCents: 262, meanSignedCents: -180, tendency: "none", medianSettleSec: 0.01, settledTrials: 1, withinTolPct: 20, octaveTrials: 0 });
+    expect(o.some((x) => x.text.includes("landed on notes"))).toBe(false);
+    expect(o.some((x) => x.text.includes("never settled"))).toBe(true);
+  });
+  it("calls a straight tone a valid choice and never claims to measure breath", () => {
+    const o = interpretSustain({
+      phonationSec: 8, voicedSec: 8, meanFreq: 220, nearestNote: "A3", targetMidi: null, meanOffsetCents: null, meanAbsOffsetCents: null,
+      octaveOffset: 0, driftCentsPerSec: 0, stabilityCents: 4, vibrato: { detected: false, rateHz: null, extentCents: null, regularity: null, cycles: 0 }, medianClarity: 0.97,
+    });
+    expect(o.some((x) => x.text.includes("valid stylistic choice"))).toBe(true);
+    expect(o[0].text).toContain("only an indicator");
+  });
+  it("frames range as observed, not a voice type", () => {
+    const o = interpretRange({ lowFreq: 110, highFreq: 440, lowMidi: 45, highMidi: 69, spanSemitones: 24, usableSec: 5 });
+    expect(o[0].text).toContain("A2");
+    expect(o[1].text).toContain("isn't a voice type");
+  });
+});
+
+describe("joinSamples", () => {
+  it("inserts silence between parts", () => {
+    const j = joinSamples([new Float32Array([1, 1]), new Float32Array([2])], 4, 0.5);
+    expect(Array.from(j)).toEqual([1, 1, 0, 0, 2]);
+  });
+});

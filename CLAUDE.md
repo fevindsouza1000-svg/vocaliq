@@ -16,7 +16,7 @@ AI-powered personal vocal coach. Browser-based assessment (microphone + optional
 
 - Next.js 16 (App Router, Turbopack, `cacheComponents` on) — this version differs from older Next; check `node_modules/next/dist/docs/` before using unfamiliar APIs.
 - React 19, TypeScript strict, Tailwind CSS v4 (tokens in `src/app/globals.css` `@theme`), `motion` (Framer Motion) for transitions, `lucide-react` icons.
-- Audio: Web Audio API, `pitchy` (McLeod Pitch Method). Planned: Meyda (tone features), AudioWorklet pitch.
+- Audio: Web Audio API, AudioWorklet capture (`public/worklets/capture-processor.js`), `pitchy` (McLeod Pitch Method). Planned: Meyda (tone features).
 - Camera (Phase 3): MediaPipe Tasks Vision (Face/Pose Landmarker), lazy-loaded.
 - Persistence: local-first `localStorage` (`src/lib/storage/local-store.ts`); Supabase planned (`supabase/schema.sql`, not applied).
 - Tests: Vitest (`npm test`) for pure modules.
@@ -36,14 +36,19 @@ src/
     ui/                        primitives (Button, Card, Pill, StatusBadge, EmptyState…), FeatureList
     media/                     MediaActivity registry, MicCheck, CameraCheck, visualizers (Waveform, LevelMeter, PitchCurve, PianoStrip)
     studio/                    LiveTuner, DronePanel
+    exercises/                 PitchMatch/Sustain/Range exercises, shared parts (layout, MicGate, results, TakePlayer), useTakeRecorder, useNotation, RecentResults
+    progress/                  TrendChart (single-series, hover + table view)
+    voice/                     MeasuredSoFar
     onboarding/                Choice cards/chips
   hooks/                       useMicrophone (+useEngineSnapshot), useCamera, useStore (profile/equipment)
   lib/
-    audio/                     notes (math, sargam), pitch (PitchTracker), level, mic (MicSession), engine (AnalysisEngine rAF loop), tone (reference note, Drone)
+    audio/                     notes (math, sargam), pitch (PitchTracker, trackPitch), level, mic (MicSession + worklet), engine (AnalysisEngine: per-chunk F0, takes), tone (reference note, Drone, playSamples)
+    analysis/                  pure metrics over PitchFrame[]: segments, stats, sustain, vibrato, match, range, confidence
+    exercises/                 catalog (coaching content), types (saved results), interpret (plain-language rules), history, build
     camera/                    CameraSession
     assessment/plan.ts         the 10 assessment steps + required features
     profile/types.ts           UserProfile + option lists
-    storage/local-store.ts     versioned keys, read/write/subscribe/clearAll
+    storage/local-store.ts     versioned keys (profile, equipment, results), read/write/subscribe/clearAll
     features.ts                feature status registry
 ```
 
@@ -53,6 +58,10 @@ src/
 - Pages are server components where possible (export `metadata`), rendering a `*View.tsx` client component when they need browser state.
 - Read browser storage only through `useSyncExternalStore` hooks in `hooks/useStore.ts` (`undefined` = not hydrated, `null` = empty) to avoid hydration mismatches.
 - Canvas visualisers draw from engine state in their own rAF loop (`useCanvasLoop`); React readouts subscribe via `useEngineSnapshot` (throttled). Don't push per-frame data through React state.
+- Engine frame time `t` is the audio sample clock (seconds of audio since start), not wall-clock time. Frames are evenly spaced (hop 512).
+- New metrics go in `lib/analysis/` as pure functions of `PitchFrame[]` with Vitest tests using synthetic contours (`__tests__/helpers.ts`) and, where relevant, synthetic audio through `trackPitch`.
+- Every displayed result needs a `Confidence` from `assessConfidence` and plain-language text from `lib/exercises/interpret.ts`. Saved results store metrics + recording conditions, never audio.
+- Reference tones play through speakers: never analyse frames captured while one is playing (start ≥250 ms after it ends) unless the user is on headphones.
 - Use design tokens (`ink-*`, `paper*`, `brass`, `tune`/`warn`/`off` for measurement meaning, `rec` for live capture). One accent colour; no gradients; serif (`font-display`) for headings, mono for numbers (`tabular`).
 - Mic constraints keep `echoCancellation/noiseSuppression/autoGainControl` **off** — they corrupt measurements.
 - Storage keys are versioned (`vocaliq:v1:*`); bump and migrate if a schema changes.
@@ -67,8 +76,8 @@ npm run lint
 npm run build
 ```
 
-E2E smoke test pattern (Playwright, not committed as a suite yet): launch Chromium with `--use-fake-device-for-media-stream --use-fake-ui-for-media-stream --use-file-for-fake-audio-capture=<voice.wav>` to feed a known pitch into the real pipeline.
+E2E (Playwright, against a running build): `python3 scripts/make-test-voice.py`, then `BASE_URL=http://localhost:3000 node scripts/e2e-smoke.cjs` and `node scripts/e2e-exercises.cjs`. They launch Chromium with `--use-fake-device-for-media-stream --use-fake-ui-for-media-stream --use-file-for-fake-audio-capture=test-results/voice220.wav` (A3 with 5.5 Hz ±15¢ vibrato) so the real worklet pipeline is exercised, and assert on measured output. Use exact button names in selectors: the global live bar has a “Stop all” button.
 
 ## Status / next steps
 
-Phase 1 done; Phase 2 started (live pitch, reference tones, drone). Next, in order: AudioWorklet pitch with fixed hop → exercise runner (instruction → reference → capture → analyse → result, in-memory recording + playback) → pitch-matching & sustained-note metrics with confidence → range → Meyda tone features → assessment runner → profile → rule-based routine → LLM coach (`/api/coach`, key server-side) → camera landmarks.
+Phase 1 done. Phase 2 core done: worklet capture, take recording/playback, pitch matching, sustained note + vibrato, range glide, confidence model, saved-results history, Progress trend charts, My Voice "measured so far". Next, in order (see docs/ARCHITECTURE.md §8): real-voice validation corpus → Meyda tone features → guided assessment runner chaining exercises → tessitura → vocal profile → rule-based routine → LLM coach (`/api/coach`, key server-side) → camera landmarks (Phase 3).

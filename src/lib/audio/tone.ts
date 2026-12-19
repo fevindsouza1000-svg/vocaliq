@@ -125,3 +125,26 @@ export class Drone {
     this.master = null;
   }
 }
+
+/**
+ * Plays back an in-memory recording. Returns a stop function.
+ * Recordings never leave the browser.
+ */
+export function playSamples(samples: Float32Array, sampleRate: number, onEnded?: () => void): () => void {
+  const ac = ctx();
+  const buf = ac.createBuffer(1, samples.length, sampleRate);
+  buf.copyToChannel(new Float32Array(samples), 0);
+  const src = ac.createBufferSource();
+  src.buffer = buf;
+  src.connect(ac.destination);
+  src.onended = () => onEnded?.();
+  src.start();
+  return () => {
+    try {
+      src.stop();
+    } catch {
+      /* already stopped */
+    }
+  };
+}
+
