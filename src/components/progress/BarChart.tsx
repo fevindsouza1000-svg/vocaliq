@@ -46,7 +46,7 @@ export function BarChart({ title, unit, bars }: { title: string; unit: string; b
             {[0, max / 2, max].map((t) => (
               <g key={t}>
                 <line x1={pad.l} x2={W - pad.r} y1={y(t)} y2={y(t)} stroke="rgba(236,230,220,0.07)" />
-                <text x={pad.l - 6} y={y(t) + 3} textAnchor="end" fontSize="10" fill="rgba(236,230,220,0.45)" fontFamily="ui-monospace, monospace">
+                <text x={pad.l - 6} y={y(t) + 3} textAnchor="end" fontSize="10" fill="rgba(236,230,220,0.62)" fontFamily="ui-monospace, monospace">
                   {Math.round(t)}
                 </text>
               </g>
@@ -58,7 +58,7 @@ export function BarChart({ title, unit, bars }: { title: string; unit: string; b
                 <g key={b.label} onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)} onFocus={() => setHover(i)} onBlur={() => setHover(null)} tabIndex={0} aria-label={`${b.label}: ${b.value} ${unit}`}>
                   <rect x={pad.l + i * slot} y={pad.t} width={slot} height={H - pad.t - pad.b} fill="transparent" />
                   <path d={roundedTop(x, H - pad.b - h, bw, h, 4)} fill={hover === i ? "#e0b26b" : "#d4a35a"} />
-                  <text x={x + bw / 2} y={H - 8} textAnchor="middle" fontSize="10" fill="rgba(236,230,220,0.45)">
+                  <text x={x + bw / 2} y={H - 8} textAnchor="middle" fontSize="10" fill="rgba(236,230,220,0.62)">
                     {b.label}
                   </text>
                 </g>

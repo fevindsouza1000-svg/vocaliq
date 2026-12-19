@@ -84,16 +84,16 @@ export function TrendChart({ title, unit, points, direction, format = (v) => v.t
             {ticks.map((t) => (
               <g key={t}>
                 <line x1={pad.l} x2={W - pad.r} y1={y(t)} y2={y(t)} stroke="rgba(236,230,220,0.07)" />
-                <text x={pad.l - 6} y={y(t) + 3} textAnchor="end" fontSize="10" fill="rgba(236,230,220,0.45)" fontFamily="ui-monospace, monospace">
+                <text x={pad.l - 6} y={y(t) + 3} textAnchor="end" fontSize="10" fill="rgba(236,230,220,0.62)" fontFamily="ui-monospace, monospace">
                   {format(t)}
                 </text>
               </g>
             ))}
-            <text x={pad.l} y={H - 8} fontSize="10" fill="rgba(236,230,220,0.45)">
+            <text x={pad.l} y={H - 8} fontSize="10" fill="rgba(236,230,220,0.62)">
               {fmtDate(points[0].date)}
             </text>
             {points.length > 1 && (
-              <text x={W - pad.r} y={H - 8} textAnchor="end" fontSize="10" fill="rgba(236,230,220,0.45)">
+              <text x={W - pad.r} y={H - 8} textAnchor="end" fontSize="10" fill="rgba(236,230,220,0.62)">
                 {fmtDate(points[points.length - 1].date)}
               </text>
             )}

@@ -207,7 +207,7 @@ export function TakeContour({ frames, targetMidi, a4 = 440, className }: { frame
         <g key={m}>
           <line x1={L} x2={W} y1={y(m)} y2={y(m)} stroke="rgba(236,230,220,0.06)" />
           {!isBlackKey(m) && (m - lo) % labelEvery === 0 && (
-            <text x={2} y={y(m) + 3} fontSize="9" fill="rgba(236,230,220,0.4)" fontFamily="ui-monospace, monospace">
+            <text x={2} y={y(m) + 3} fontSize="9" fill="rgba(236,230,220,0.62)" fontFamily="ui-monospace, monospace">
               {midiToName(m)}
             </text>
           )}

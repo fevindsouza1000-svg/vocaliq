@@ -1,6 +1,6 @@
 # VocalIQ — Technical Proposal & Architecture
 
-_Status: Phases 1 and 2 complete (validation on real recordings still outstanding). Next: guided assessment / Phase 3. Last updated 2026-12-19._
+_Status: all six roadmap phases implemented and tested with synthetic media (see docs/QA.md). Outstanding: validation with real singers and devices, agility measurement, register detection, optional cloud sync. Last updated 2026-12-19._
 
 ## 1. Product analysis
 
@@ -110,20 +110,20 @@ The hard requirement that shapes everything: **no fabricated numbers**. Each out
 |---|---|---|
 | **1 Foundation** ✅ | Project structure, design system, responsive shell, onboarding, dashboard, mic & camera permission flows, live-capture indicator, local storage, feature registry | Builds, lints, unit tests pass; manual E2E with fake devices |
 | **2 Audio analysis** ✅ | Live pitch, reference tones, drone, AudioWorklet capture, in-memory take recording/playback, pitch-matching / sustained-note / range-glide exercises with confidence, tone features (harmonicity, H1–H2, ring, brightness, loudness steadiness), saved-results history and trend charts. Outstanding: validation on a corpus of real recordings | Accuracy validated on synthetic + recorded corpus; metrics with confidence |
-| **3 Camera analysis** | Face Landmarker + Pose Landmarker, mouth/jaw metrics per vowel, posture, experimental visible-tongue detection | Works in good & poor lighting with honest suppression |
-| **4 Assessment & profile** | Guided 10-step assessment runner, result aggregation, confidence model, vocal profile page, `/api/coach` LLM interpretation | Profile renders only measured fields; LLM output schema-validated |
-| **5 Training & progress** | Exercise library (Beginner/Intermediate/Advanced/Hindustani/Western), routine generator, timers, completion, progress charts, comparison, optional Supabase sync | Routine changes with different assessment inputs |
-| **6 QA** | Device matrix, noise/lighting tests, accessibility, performance | Documented test report |
+| **3 Camera analysis** ✅ | Self-hosted Face + Pose Landmarker, vowel shapes, jaw drop, symmetry, head movement, visible tension, shoulder rise/tilt, experimental visible-tongue colour estimate | Works in good & poor lighting with honest suppression |
+| **4 Assessment & profile** ✅ | Guided assessment (room, speech, vowel, pitch match, range, held notes, optional camera, song), vocal profile with confidence/evidence, comfortable-range estimate, opt-in AI coach (`/api/coach`, Claude Opus 5.5, structured output, grounding filter) | Profile renders only measured fields; LLM output schema-validated |
+| **5 Training & progress** ✅ (sync pending) | 37-exercise library, deterministic routine generator with gentle mode and rest, timers, completion, streaks, trend and weekly/monthly charts, assessment comparison with not-comparable rules. Supabase sync still planned | Routine changes with different assessment inputs |
+| **6 QA** ✅ (automated) | Noise/lighting tests, axe accessibility, mobile overflow, lazy loading — docs/QA.md. Real-device matrix pending | Documented test report |
 
 ## 8. Recommended implementation order (next steps)
 
 Done in Phase 2: worklet capture, take recording/playback, pitch matching, sustained note + vibrato, tone features, range glide, confidence model, results history.
 
-1. Record a small corpus of real voices (several voice types, laptop vs USB mic, quiet vs noisy) and check metrics against hand-labelled values; tune thresholds in `confidence.ts` and `interpret.ts`.
-2. Guided assessment runner that chains the existing exercises (microphone-only path first).
-3. Comfortable tessitura from accuracy/stability per pitch band across exercises.
-4. Vocal profile page from real results; then rule-based routine; then LLM coach.
-5. Camera landmarks (Phase 3) slot into the same runner.
+1. Record a corpus of real voices and faces (voice types, styles, skin tones, laptop/USB/Bluetooth mics, quiet vs noisy rooms) and tune thresholds in `confidence.ts`, `interpret.ts`, `profile.ts`, `compare.ts` and the camera summary against hand labels; repeat-test the same singers to set true smallest-meaningful-change values.
+2. Real-device testing: Safari/iOS, Firefox, Android.
+3. Agility measurement (note segmentation of runs against a played pattern).
+4. Optional account and Supabase sync (schema in `supabase/schema.sql`), opt-in recording storage.
+5. Register-transition research (timbre/pitch discontinuities at consistent pitches).
 
 ## 8a. Phase 2 measurement definitions & known biases
 
@@ -142,6 +142,18 @@ Done in Phase 2: worklet capture, take recording/playback, pitch matching, susta
 | Brightness | Magnitude-weighted spectral centroid 80 Hz–8 kHz | Rises with pitch and with bright vowels; compare same note & vowel |
 | Loudness steadiness | SD of frame RMS level (dB) over the core | Mic distance changes look like loudness changes |
 | Observed range | Min/max of a 100 ms rolling median within ≥300 ms voiced segments, clarity ≥0.93 | One take; not tessitura and never a voice type |
+
+## 8b. Later decisions
+
+| Decision | Reasoning |
+|---|---|
+| **Guided assessment reuses exercise bodies** | Exercises take a shared mic and an `onComplete`; the assessment chains them, so standalone and assessed measurements are identical. The mic is turned off during the camera step. |
+| **Profile is rules, not the LLM** | `buildProfile` is deterministic and tested; every item carries confidence and evidence; focus priorities are boosted by goals and scaled down at low confidence. The AI coach only explains it. |
+| **Routine generator is deterministic** | Same inputs and date → same routine (testable); rotation by date and yesterday's practice keeps variety; beginners never get demanding exercises; "tired voice" gentle mode. |
+| **AI coach: Claude Opus 5.5 via server route** | Structured output (Zod) + server-side refusal fallback; payload is summarised measurements only (no name, ids or media), previewable, consent-gated, size-limited and rate-limited; reply priorities filtered to measured focus areas. Works without a key (panel says it's not configured). |
+| **MediaPipe self-hosted** | WASM and models are fetched at build into `public/mediapipe` (gitignored) so browsers never contact a third-party CDN; lazy-loaded only on camera pages; GPU with CPU fallback. |
+| **Tongue: experimental colour estimate** | MediaPipe has no tongue landmarks (the blendshape set omits `tongueOut`), so visible tissue inside the open mouth is classified relative to the singer's cheek colour; null when the opening is small or light poor. Never inferred behind the teeth. |
+| **Comparisons refuse rather than guess** | Different room-noise class or low confidence → not comparable; tone needs the same microphone; changes below a smallest-meaningful-change threshold are "no clear change". |
 
 ## 9. Data model (planned cloud schema)
 

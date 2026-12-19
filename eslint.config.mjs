@@ -15,6 +15,8 @@ const eslintConfig = defineConfig([
     "build/**",
     "next-env.d.ts",
     "test-results/**",
+    // Generated, third-party MediaPipe runtime (scripts/fetch-mediapipe.mjs).
+    "public/mediapipe/**",
   ]),
 ]);
 

@@ -113,9 +113,9 @@ export function AssessmentRunner() {
   const noise = record.noiseFloorDbfs;
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[220px_1fr]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[220px_1fr]">
       {/* Progress rail */}
-      <nav aria-label="Assessment steps" className="lg:sticky lg:top-6 lg:h-fit">
+      <nav aria-label="Assessment steps" className="min-w-0 lg:sticky lg:top-6 lg:h-fit">
         <ol className="flex gap-1.5 overflow-x-auto pb-2 lg:flex-col lg:gap-0.5 lg:overflow-visible">
           {FLOW.map((f, i) => {
             const state = i < step ? (record.skipped.includes(f.id) ? "skipped" : "done") : i === step ? "current" : "todo";

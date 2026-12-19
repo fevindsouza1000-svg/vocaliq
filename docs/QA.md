@@ -1,0 +1,39 @@
+# VocalIQ — QA report (Phase 6)
+
+_Last run: 2026-12-19, production build, headless Chromium (Playwright) with fake media devices._
+
+## Automated suites
+
+| Suite | What it proves | Result |
+|---|---|---|
+| `npm test` (Vitest, 127 tests) | Pitch detection, engine framing, every analysis metric (sustain, vibrato, tone, match, range, speech, song), confidence model, profile builder, routine generator, coach payload/grounding/server logic (injected client), comparisons, camera geometry, tongue classifier, visual summary | ✅ pass |
+| `npm run lint` | ESLint incl. React rules (no impure render) | ✅ clean |
+| `npm run build` | Next.js 16 production build with Cache Components | ✅ |
+| `scripts/e2e-smoke.cjs` | Onboarding → equipment checks → live pitch (220 Hz input reads 218–222 Hz) → drone → capture stops on navigation → data deletion | ✅ |
+| `scripts/e2e-exercises.cjs` | Three measured exercises through the real AudioWorklet pipeline: vibrato 5.5 Hz ±13¢ (input ±15¢), H1–H2 6.0 dB (expected 6.02), pitch-match offsets exactly 0/−200/−400/−500/+200¢ | ✅ |
+| `scripts/e2e-assessment.cjs` | Full guided assessment → profile (speaking pitch A3, no comfortable range claimed from one accurate note, low confidence in a noisy room, pitch accuracy top focus) → routine built from it → timer and completion | ✅ |
+| `scripts/e2e-camera.cjs` | Self-hosted MediaPipe loads with **no external requests**; no-face video blocks the exercise; with a face video the five-vowel exercise runs and a still face is flagged as undifferentiated vowels; camera turns off afterwards | ✅ |
+| `scripts/e2e-conditions.cjs` | Noisy room (≈12 dB SNR): classified "noisy", pitch still A3, vibrato still 5.5 Hz, confidence **Low**. Poorly lit face: tracked, but experimental tongue reading says "No reading" | ✅ |
+| `scripts/e2e-qa.cjs` | axe WCAG 2.1 A/AA scan of all 13 pages (no serious/critical issues), no horizontal overflow at 390 px, MediaPipe assets requested only on the camera page | ✅ |
+
+## Fixes made during QA
+
+- **Contrast:** `paper-mute` and `paper-faint` tokens raised to ≥4.5:1 on every surface; chart/canvas label alpha raised.
+- **Routine checkboxes:** accessible names now include the visible number (WCAG 2.5.3).
+- **Settings:** display-name and A4 inputs gained accessible labels.
+- **Assessment on mobile:** the step rail no longer causes 1,234 px horizontal overflow.
+- Earlier in development the suites caught: settle time measured from window start instead of voice onset; praise for fast settling when most notes never settled; randomness during render rejected by Cache Components; `GET /api/coach` being prerendered at build time.
+
+## How the test media are made
+
+- Voice: `python3 scripts/make-test-voice.py` (A3, 5.5 Hz ±15¢ vibrato, 1/h harmonics).
+- Noisy voice: the same signal from 3 s onward plus Gaussian noise (σ = 0.05), 3 s of noise first so the room check measures noise alone.
+- Face video: any frontal portrait → `ffmpeg -loop 1 -i face.jpg -t 2 -r 30 -vf "scale=-2:480,pad=640:480:(ow-iw)/2:0" -pix_fmt yuv420p face.y4m`; dark variant adds `eq=brightness=-0.32:contrast=0.6`. Face media are not committed.
+
+## Not yet covered (needs real people and devices)
+
+- Real voices across voice types, ages and styles; a labelled corpus to tune the thresholds in `confidence.ts`, `interpret.ts`, `profile.ts` and `compare.ts`.
+- Real microphones (laptop, USB, Bluetooth headsets — band-limited, affects tone metrics) and real rooms/reverb.
+- Safari/iOS and Firefox on real hardware (AudioContext unlock, MediaPipe GPU delegate, camera + mic together); Android Chrome.
+- Real faces with varied skin tones, glasses, beards and lighting for the camera metrics and especially the experimental tongue classifier.
+- A live AI-coach response (requires a valid `ANTHROPIC_API_KEY`; logic is unit tested with an injected client).

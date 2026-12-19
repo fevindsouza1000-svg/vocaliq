@@ -117,7 +117,7 @@ function RoutineCard({ n, item, done, open, onToggle, today }: { n: number; item
         <button
           onClick={toggleDone}
           aria-pressed={done}
-          aria-label={done ? `Mark ${title} not done` : `Mark ${title} complete`}
+          aria-label={done ? `${n}. ${title}: done — mark not done` : `${n}. Mark ${title} complete`}
           className={cx("flex h-9 w-9 shrink-0 items-center justify-center rounded-full border font-mono text-xs", done ? "border-tune/50 bg-tune/15 text-tune" : "border-ink-500 text-paper-mute hover:border-brass hover:text-brass")}
         >
           {done ? <Check size={15} /> : n}

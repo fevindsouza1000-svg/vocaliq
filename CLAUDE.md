@@ -36,19 +36,26 @@ src/
     ui/                        primitives (Button, Card, Pill, StatusBadge, EmptyState…), FeatureList
     media/                     MediaActivity registry, MicCheck, CameraCheck, visualizers (Waveform, LevelMeter, PitchCurve, PianoStrip)
     studio/                    LiveTuner, DronePanel
-    exercises/                 PitchMatch/Sustain/Range exercises, shared parts (layout, MicGate, results, TakePlayer), useTakeRecorder, useNotation, RecentResults
+    exercises/                 PitchMatch/Sustain/Range bodies (shared mic + onComplete) and standalone pages, shared parts, useTakeRecorder, useNotation, RecentResults
+    assessment/                AssessmentRunner (guided flow) and assessment-only steps (room, speaking, song)
+    camera/                    VisualExercise (MediaPipe vowel/posture exercise)
+    routine/                   RoutineView, Timer, useTodayRoutine
     progress/                  TrendChart (single-series, hover + table view)
-    voice/                     MeasuredSoFar
+    voice/                     VoiceView, ProfileView, CoachPanel, MeasuredSoFar
     onboarding/                Choice cards/chips
   hooks/                       useMicrophone (+useEngineSnapshot), useCamera, useStore (profile/equipment)
   lib/
     audio/                     notes (math, sargam), pitch (PitchTracker, trackPitch), level, mic (MicSession + worklet), engine (AnalysisEngine: per-chunk F0, takes), tone (reference note, Drone, playSamples)
     analysis/                  pure metrics over PitchFrame[] (+ samples for tone): segments, stats, sustain, vibrato, tone, match, range, confidence
     exercises/                 catalog (coaching content), types (saved results), interpret (plain-language rules), history, build
-    camera/                    CameraSession
-    assessment/plan.ts         the 10 assessment steps + required features
+    camera/                    CameraSession, landmarks (lazy MediaPipe loader), metrics (face/pose geometry), tongue (experimental), analysis (vowel summary)
+    coach/                     schema (Zod contract + grounding), payload (no PII), server (Claude call, rate limit)
+    routine/                   library (37 exercises), generate (deterministic routine)
+    progress/                  compare (assessment comparison), aggregate (weekly/monthly)
+    assessment/                plan (steps), types (AssessmentRecord), profile (buildProfile, focus areas), plan-notes (safe targets)
     profile/types.ts           UserProfile + option lists
-    storage/local-store.ts     versioned keys (profile, equipment, results), read/write/subscribe/clearAll
+    storage/local-store.ts     versioned keys (profile, equipment, results, assessments, practice, coach), read/write/subscribe/clearAll
+  app/api/coach/route.ts       server route for the AI coach (key from env; GET = configured?)
     features.ts                feature status registry
 ```
 
@@ -76,7 +83,7 @@ npm run lint
 npm run build
 ```
 
-E2E (Playwright, against a running build): `python3 scripts/make-test-voice.py`, then `BASE_URL=http://localhost:3000 node scripts/e2e-smoke.cjs` and `node scripts/e2e-exercises.cjs`. They launch Chromium with `--use-fake-device-for-media-stream --use-fake-ui-for-media-stream --use-file-for-fake-audio-capture=test-results/voice220.wav` (A3 with 5.5 Hz ±15¢ vibrato) so the real worklet pipeline is exercised, and assert on measured output. Use exact button names in selectors: the global live bar has a “Stop all” button.
+E2E (Playwright, against a running build): `python3 scripts/make-test-voice.py`, then `BASE_URL=http://localhost:3000 node scripts/e2e-<smoke|exercises|assessment|camera|conditions|qa>.cjs` — see docs/QA.md for what each covers and how test media are made. They launch Chromium with `--use-fake-device-for-media-stream --use-fake-ui-for-media-stream --use-file-for-fake-audio-capture=test-results/voice220.wav` (A3 with 5.5 Hz ±15¢ vibrato) so the real worklet pipeline is exercised, and assert on measured output. Use exact button names in selectors: the global live bar has a “Stop all” button.
 
 ## Status / next steps
 

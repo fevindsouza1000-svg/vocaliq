@@ -35,7 +35,16 @@ export function SettingsView() {
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   function exportData() {
-    const data = { exportedAt: new Date().toISOString(), profile: read(KEYS.profile), equipment: read(KEYS.equipment) };
+    // Everything VocalIQ stores in this browser (measurements only — audio is never stored).
+    const data = {
+      exportedAt: new Date().toISOString(),
+      profile: read(KEYS.profile),
+      equipment: read(KEYS.equipment),
+      results: read(KEYS.results) ?? [],
+      assessments: read(KEYS.assessments) ?? [],
+      practice: read(KEYS.practice) ?? [],
+      coach: read(KEYS.coach),
+    };
     const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
     const a = document.createElement("a");
     a.href = url;
@@ -61,6 +70,7 @@ export function SettingsView() {
               <div className="grid gap-6">
                 <Field label="Display name">
                   <input
+                    aria-label="Display name"
                     defaultValue={profile.displayName}
                     maxLength={40}
                     onBlur={(e) => e.target.value.trim() && updateProfile({ displayName: e.target.value.trim() })}
@@ -146,7 +156,7 @@ export function SettingsView() {
                   </div>
                 </Field>
                 <Field label={`Concert pitch A4 = ${profile.a4} Hz`}>
-                  <input type="range" min={415} max={466} step={1} value={profile.a4} onChange={(e) => updateProfile({ a4: Number(e.target.value) })} className="w-full" />
+                  <input aria-label="Concert pitch A4 in hertz" type="range" min={415} max={466} step={1} value={profile.a4} onChange={(e) => updateProfile({ a4: Number(e.target.value) })} className="w-full" />
                   <div className="mt-1 flex justify-between font-mono text-[10px] text-paper-faint">
                     <span>415 (baroque)</span>
                     <button className="text-brass hover:underline" onClick={() => updateProfile({ a4: 440 })}>
@@ -189,7 +199,7 @@ export function SettingsView() {
                 </Button>
               ) : (
                 <div className="rounded-xl border border-off/40 p-3">
-                  <p className="mb-3 text-sm text-paper">This permanently removes your profile and checks from this browser.</p>
+                  <p className="mb-3 text-sm text-paper">This permanently removes your profile, assessments, results, practice history and coach replies from this browser.</p>
                   <div className="flex gap-2">
                     <Button
                       variant="danger"

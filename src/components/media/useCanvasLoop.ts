@@ -42,7 +42,7 @@ export function useCanvasLoop(draw: (ctx: CanvasRenderingContext2D, w: number, h
 export const COLORS = {
   grid: "rgba(236,230,220,0.06)",
   gridStrong: "rgba(236,230,220,0.12)",
-  label: "rgba(236,230,220,0.38)",
+  label: "rgba(236,230,220,0.6)",
   paper: "#ece6dc",
   brass: "#d4a35a",
   tune: "#8fbf8a",

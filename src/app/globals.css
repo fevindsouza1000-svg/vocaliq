@@ -17,8 +17,8 @@
 
   --color-paper: #ece6dc;
   --color-paper-dim: #b9b1a5;
-  --color-paper-mute: #8a8277;
-  --color-paper-faint: #615a51;
+  --color-paper-mute: #a39b8f;
+  --color-paper-faint: #8f877b; /* ≥4.5:1 on every ink surface (WCAG AA) */
 
   --color-brass: #d4a35a;
   --color-brass-soft: #a98249;

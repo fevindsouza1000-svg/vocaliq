@@ -22,7 +22,8 @@ VocalIQ is an AI-assisted vocal coaching app for singers of every level and styl
 | Tone indicators on held notes: harmonicity, H1–H2 (breathy/pressed), 2–4 kHz ring, brightness, loudness steadiness | ✅ Available |
 | Guided assessment, vocal profile with confidence, optional AI coach | ✅ Available |
 | Personalised daily routines with timers, completion and streaks | ✅ Available |
-| Assessment comparisons, optional cloud sync | 🔜 Phase 5 |
+| Assessment comparison (with not-comparable rules) and weekly/monthly practice charts | ✅ Available |
+| Agility measurement, optional account & cloud sync | 🔜 Planned |
 
 Features that aren't built are labelled in the app. Nothing is simulated.
 
@@ -89,6 +90,10 @@ Without it, the app works fully and the coach panel says it isn't configured. Th
 ## Safety
 
 VocalIQ is a practice tool, not a medical device. Acoustic measurements are indicators, not diagnoses. Stop if singing hurts, and see an ENT or voice clinician if hoarseness, pain or loss of range persists for more than two weeks.
+
+## Quality
+
+See [`docs/QA.md`](docs/QA.md) for the latest QA report (unit, E2E, noise and lighting conditions, accessibility, mobile).
 
 ## End-to-end tests
 
