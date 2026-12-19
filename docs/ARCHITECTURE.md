@@ -22,8 +22,8 @@ The hard requirement that shapes everything: **no fabricated numbers**. Each out
 │  (getUserMedia,       ├─ PitchTracker (MPM via pitchy)          (instructions,    │
 │   processing OFF)     ├─ level / noise floor / clipping          reference audio, │
 │                       ├─ [P2] stability, vibrato, onset          record, score)   │
-│  CameraSession ─────▶ ├─ [P2] tone features (Meyda: centroid,                     │
-│  (on explicit start)  │       HNR, flatness, rolloff)          ─▶ ExerciseResult  │
+│  CameraSession ─────▶ ├─ [P2] tone features (fft.js: HNR,                          │
+│  (on explicit start)  │       H1–H2, ring, centroid)          ─▶ ExerciseResult  │
 │                       └─ [P3] FaceLandmarker / PoseLandmarker      (structured)   │
 │                                                                                    │
 │  MediaActivity registry → global "mic/camera live" bar with Stop all              │
