@@ -10,7 +10,8 @@ VocalIQ is an AI-assisted vocal coaching app for singers of every level and styl
 |---|---|
 | Onboarding & local singer profile | ✅ Available |
 | Microphone check, live level, clipping warning, room noise floor | ✅ Available |
-| Camera preview with framing guide | ✅ Available (no automated analysis yet) |
+| Camera: framing check, and visible vowel shapes, jaw drop, head steadiness, visible tension and shoulder posture (MediaPipe, on-device) | ✅ Available |
+| Visible-tongue observation | ✅ Experimental (only when the mouth is open and well lit) |
 | Live pitch: F0, note, cents, scrolling pitch curve, Western/sargam notation | ✅ Available |
 | Reference notes (keyboard) and Sa drone with user-selected tonic | ✅ Available |
 | Global mic/camera indicator, stop-all, auto-stop on tab hide | ✅ Available |
@@ -19,7 +20,6 @@ VocalIQ is an AI-assisted vocal coaching app for singers of every level and styl
 | In-memory take playback (audio never saved) and saved-results history | ✅ Available |
 | Progress: practice days, trend charts with setup-change markers, history | ✅ Available |
 | Tone indicators on held notes: harmonicity, H1–H2 (breathy/pressed), 2–4 kHz ring, brightness, loudness steadiness | ✅ Available |
-| Mouth/jaw/posture analysis (MediaPipe) | 🔜 Phase 3 |
 | Guided assessment, vocal profile with confidence, optional AI coach | ✅ Available |
 | Personalised daily routines with timers, completion and streaks | ✅ Available |
 | Assessment comparisons, optional cloud sync | 🔜 Phase 5 |
@@ -39,6 +39,8 @@ See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the technical proposal, f
 npm install
 npm run dev
 ```
+
+`npm run dev` and `npm run build` first run `scripts/fetch-mediapipe.mjs`, which copies the MediaPipe WebAssembly runtime into `public/mediapipe/` and downloads the face and pose models (about 23 MB, gitignored), so the camera analysis is fully self-hosted.
 
 Open http://localhost:3000. For accurate measurements use headphones (so reference tones and the drone aren't picked up) and a wired or USB microphone.
 
@@ -108,4 +110,4 @@ node scripts/e2e-smoke.cjs
 node scripts/e2e-exercises.cjs
 ```
 
-`e2e-smoke` covers onboarding, equipment checks, live pitch, drone, navigation (capture must stop) and data deletion. `e2e-exercises` runs all three measured exercises and checks the measured vibrato rate, range and pitch-matching offsets. Set `BASE_URL` if the server isn't on port 3000. Screenshots go to `test-results/shots/`.
+`e2e-camera` checks that the self-hosted MediaPipe models load without contacting external hosts and, given `FAKE_VIDEO` (a `.y4m` with a face), runs the five-vowel camera exercise. `e2e-assessment` runs the full guided assessment and checks the profile and routine. `e2e-smoke` covers onboarding, equipment checks, live pitch, drone, navigation (capture must stop) and data deletion. `e2e-exercises` runs all three measured exercises and checks the measured vibrato rate, range and pitch-matching offsets. Set `BASE_URL` if the server isn't on port 3000. Screenshots go to `test-results/shots/`.

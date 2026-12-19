@@ -4,6 +4,7 @@ import type { SpeechMetrics } from "@/lib/analysis/speech";
 import type { SongMetrics } from "@/lib/analysis/song";
 import type { PitchMatchResult, RangeResult, SustainResult } from "@/lib/exercises/types";
 import type { VocalProfile } from "./profile";
+import type { VisualSummary } from "@/lib/camera/analysis";
 
 export type AssessmentStepId = "intro" | "room" | "speaking" | "vowel" | "match" | "range" | "notes" | "song" | "visual" | "done";
 
@@ -23,6 +24,8 @@ export interface AssessmentRecord {
   range: RangeResult | null;
   notes: SustainResult[];
   song: { metrics: SongMetrics; confidence: Confidence } | null;
+  /** Optional camera step (Phase 3). */
+  visual?: VisualSummary | null;
   skipped: AssessmentStepId[];
   profile: VocalProfile | null;
 }

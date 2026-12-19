@@ -36,6 +36,7 @@ export function buildCoachInput(user: UserProfile, a: AssessmentRecord, routine:
       item("Intonation in song", p.intonation, (v) => `held notes ${v.medianAbsDeviationCents.toFixed(0)} cents from nearest note, ±${v.withinNoteSdCents.toFixed(0)} cents within notes`),
       item("Agility", p.agility, () => ""),
       item("Register transitions", p.registerTransitions, () => ""),
+      ...(p.visibleTechnique ? [item("Visible technique (camera)", p.visibleTechnique, (v) => v.observations.map((o) => o.text).join(" ").slice(0, 200))] : []),
     ],
     strengths: p.strengths.map((s) => ({ area: s.area, text: s.text.slice(0, 400) })),
     focusAreas: p.focusAreas.map((f) => ({ area: f.area, priority: Math.round(f.priority * 100) / 100, text: f.text.slice(0, 400) })),

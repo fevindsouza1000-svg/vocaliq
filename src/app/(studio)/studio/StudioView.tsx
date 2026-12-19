@@ -69,6 +69,14 @@ export function StudioView() {
               </Link>
             );
           })}
+          <Link href="/studio/visual" className="group rounded-2xl border border-ink-700 bg-ink-900/80 p-5 transition-colors hover:border-ink-500 md:col-span-3 md:flex md:items-center md:justify-between md:gap-6">
+            <div>
+              <span className="text-[11px] uppercase tracking-[0.16em] text-paper-mute">Camera exercise · 1 min · optional</span>
+              <h3 className="mt-2 font-display text-2xl text-paper">Vowel shapes &amp; posture</h3>
+              <p className="mt-1 text-sm text-paper-mute">Visible mouth opening, lip rounding, jaw drop, head steadiness and shoulders across AH, EE, OO, EH, OH.</p>
+            </div>
+            <ArrowRight size={16} className="mt-4 shrink-0 text-paper-mute md:mt-0" />
+          </Link>
         </div>
       </section>
 

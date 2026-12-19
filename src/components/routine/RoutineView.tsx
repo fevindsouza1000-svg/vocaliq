@@ -25,6 +25,8 @@ const BLOCK_LABEL: Record<string, string> = {
   intonation: "Intonation",
   agility: "Agility",
   register: "Register coordination",
+  articulation: "Articulation",
+  posture: "Posture & release",
 };
 
 export function RoutineView() {

@@ -6,7 +6,7 @@
  */
 import { z } from "zod";
 
-export const FOCUS_AREAS = ["pitch-accuracy", "pitch-stability", "breath", "range", "tone-clarity", "vibrato", "intonation", "agility", "register"] as const;
+export const FOCUS_AREAS = ["pitch-accuracy", "pitch-stability", "breath", "range", "tone-clarity", "vibrato", "intonation", "agility", "register", "articulation", "posture"] as const;
 const Area = z.enum(FOCUS_AREAS);
 const Conf = z.enum(["high", "medium", "low", "insufficient"]);
 

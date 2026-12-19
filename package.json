@@ -7,10 +7,13 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "vitest run"
+    "test": "vitest run",
+    "predev": "node scripts/fetch-mediapipe.mjs",
+    "prebuild": "node scripts/fetch-mediapipe.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.23.0",
+    "@mediapipe/tasks-vision": "^1.5.0",
     "fft.js": "^4.0.4",
     "lucide-react": "^1.94.0",
     "motion": "^15.0.3",

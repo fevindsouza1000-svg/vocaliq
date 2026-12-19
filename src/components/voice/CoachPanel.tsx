@@ -10,7 +10,7 @@ import { formatDate } from "@/components/exercises/RecentResults";
 
 const AREA_LABEL: Record<string, string> = {
   "pitch-accuracy": "Pitch accuracy", "pitch-stability": "Stability", breath: "Breath", range: "Range", "tone-clarity": "Tone",
-  vibrato: "Vibrato", intonation: "Intonation", agility: "Agility", register: "Register coordination",
+  vibrato: "Vibrato", intonation: "Intonation", agility: "Agility", register: "Register coordination", articulation: "Articulation", posture: "Posture & release",
 };
 
 const ERRORS: Record<string, string> = {

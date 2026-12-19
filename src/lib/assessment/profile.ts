@@ -31,7 +31,9 @@ export type FocusArea =
   | "vibrato"
   | "intonation"
   | "agility"
-  | "register";
+  | "register"
+  | "articulation"
+  | "posture";
 
 export interface Finding {
   area: FocusArea;
@@ -53,6 +55,8 @@ export interface VocalProfile {
   intonation: ProfileItem<{ medianAbsDeviationCents: number; withinNoteSdCents: number; heldNotes: number }>;
   agility: ProfileItem<never>;
   registerTransitions: ProfileItem<never>;
+  /** Visible technique from the optional camera step. */
+  visibleTechnique: ProfileItem<{ observations: { area: "articulation" | "posture"; tone: "good" | "ok" | "focus"; text: string }[]; trackingQuality: number }>;
   strengths: Finding[];
   focusAreas: Finding[];
 }
@@ -207,6 +211,19 @@ export function buildProfile(a: AssessmentRecord, goals: Goal[] = []): VocalProf
     else if (s.medianAbsDeviationCents <= 12) addStrength("intonation", `Well-centred held notes in your song (${s.medianAbsDeviationCents.toFixed(0)}¢).`, c);
   }
 
+  // Visible technique (camera, optional)
+  let visibleTechnique: VocalProfile["visibleTechnique"] = missing(a.skipped.includes("visual") ? "Camera step skipped — microphone-only assessment." : "Camera step not completed.");
+  if (a.visual && a.visual.confidence !== "insufficient") {
+    const v = a.visual;
+    visibleTechnique = { value: { observations: v.observations, trackingQuality: v.trackingQuality }, confidence: v.confidence, evidence: `Visible movement during five sung vowels (face tracked in ${Math.round(v.trackingQuality * 100)}% of frames). The camera can't see inside the mouth or throat.` };
+    for (const o of v.observations) {
+      if (o.tone === "focus") addFocus(o.area, o.area === "articulation" ? 0.4 : 0.35, o.text, v.confidence);
+      else if (o.tone === "good") addStrength(o.area, o.text, v.confidence);
+    }
+  } else if (a.visual) {
+    visibleTechnique = missing("The face wasn't tracked reliably enough to report visible technique. Try better front lighting.");
+  }
+
   if (goals.includes("agility")) addFocus("agility", 0.3, "Agility isn't measured yet; your routine includes agility practice because it's one of your goals.", "low");
 
   return {
@@ -222,9 +239,20 @@ export function buildProfile(a: AssessmentRecord, goals: Goal[] = []): VocalProf
     intonation,
     agility: missing("Agility measurement is in development."),
     registerTransitions: missing("Register-transition detection needs further research; it isn't measured yet."),
-    strengths,
+    visibleTechnique,
+    strengths: mergeStrengths(strengths),
     focusAreas: mergeFocus(focus),
   };
+}
+
+/** One strength entry per area. */
+function mergeStrengths(list: Finding[]): Finding[] {
+  const by = new Map<FocusArea, Finding>();
+  for (const f of list) {
+    const cur = by.get(f.area);
+    by.set(f.area, cur ? { ...cur, text: `${cur.text} ${f.text}` } : f);
+  }
+  return [...by.values()];
 }
 
 /** One entry per area, keeping the highest priority and joining the evidence. */

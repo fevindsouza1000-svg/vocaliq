@@ -73,3 +73,24 @@ describe("comfortableNotes", () => {
     expect(comfortableNotes(a)).toEqual({ comfortable: [50], measured: 3 });
   });
 });
+
+describe("visible technique", () => {
+  const visual = (confidence: "high" | "insufficient") => ({
+    createdAt: "x", confidence, trackingQuality: confidence === "high" ? 0.95 : 0.2, vowels: [], headMovementDeg: 2, chinLiftDeg: 1, tensionIncrease: 0, mouthShift: 0.01, shoulderRise: 0.1, shoulderTilt: 1,
+    observations: [
+      { area: "articulation" as const, tone: "focus" as const, text: "AH and EE had a similar mouth opening." },
+      { area: "posture" as const, tone: "good" as const, text: "Head stayed steady while singing." },
+    ],
+  });
+  it("turns camera observations into findings", () => {
+    const p = buildProfile(assessment({ visual: visual("high") }));
+    expect(p.visibleTechnique.value!.observations).toHaveLength(2);
+    expect(p.focusAreas.some((f) => f.area === "articulation")).toBe(true);
+    expect(p.strengths.some((s) => s.area === "posture")).toBe(true);
+  });
+  it("reports nothing from unreliable tracking or a skipped step", () => {
+    expect(buildProfile(assessment({ visual: visual("insufficient") })).visibleTechnique.value).toBeNull();
+    const skipped = buildProfile(assessment({ skipped: ["visual"] }));
+    expect(skipped.visibleTechnique.evidence).toContain("microphone-only");
+  });
+});

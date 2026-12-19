@@ -17,6 +17,7 @@ import { SustainBody } from "@/components/exercises/SustainExercise";
 import { RangeBody } from "@/components/exercises/RangeExercise";
 import { useNotation } from "@/components/exercises/useNotation";
 import { RoomStep, SongStep, SpeakingStep } from "./steps";
+import { VisualExercise } from "@/components/camera/VisualExercise";
 import { SAFETY_NOTE } from "@/lib/exercises/catalog";
 
 interface FlowStep {
@@ -33,6 +34,7 @@ const FLOW: FlowStep[] = [
   { id: "match", title: "Pitch matching", why: "How accurately and quickly you land on a reference note." },
   { id: "range", title: "Range glide", why: "The lowest and highest pitches you can currently produce." },
   { id: "notes", title: "Held notes across your range", why: "Accuracy and steadiness at low, middle and high points — the basis for your comfortable range." },
+  { id: "visual", title: "Mouth & posture (camera)", why: "Visible mouth shapes, jaw movement, head steadiness and shoulders while you sing five vowels. Optional." },
   { id: "song", title: "Short song", why: "How centred and steady your notes are in real music." },
   { id: "done", title: "Your profile", why: "" },
 ];
@@ -70,9 +72,17 @@ export function AssessmentRunner() {
       merged.startedAt = new Date().toISOString();
     }
     window.scrollTo({ top: 0, behavior: "smooth" });
-    if (FLOW[step + 1]?.id === "done") return finish(merged);
+    let to = step + 1;
+    // Camera step only for singers who opted into camera analysis.
+    if (FLOW[to]?.id === "visual" && !profile?.cameraAnalysis) {
+      merged.skipped = [...merged.skipped, "visual"];
+      to++;
+    }
+    if (FLOW[to]?.id === "done") return finish(merged);
+    // The microphone isn't needed during the camera step: turn it off.
+    if (FLOW[to]?.id === "visual") mic.stop();
     setRec(merged);
-    setStep((s) => Math.min(FLOW.length - 1, s + 1));
+    setStep(to);
   }
   function skip() {
     next({ skipped: [...record.skipped, current.id] });
@@ -150,7 +160,7 @@ export function AssessmentRunner() {
           <Card>
             <h2 className="mb-3 font-display text-3xl">About 15–20 minutes, at your own pace.</h2>
             <ul className="mb-5 space-y-2 text-sm leading-relaxed text-paper-dim">
-              <li>· Seven short steps. Each explains what it measures; any step can be skipped.</li>
+              <li>· Seven short steps (eight with the optional camera step). Each explains what it measures; any step can be skipped.</li>
               <li>· Use a quiet room. Headphones help when references play, but aren&apos;t required.</li>
               <li>· Sing at a comfortable volume. Never push for high or low notes.</li>
               <li>· Audio is analysed on this device. Only measurements are saved.</li>
@@ -164,7 +174,9 @@ export function AssessmentRunner() {
           </Card>
         )}
 
-        {current.id !== "intro" && current.id !== "done" && (
+        {current.id === "visual" && <VisualExercise onComplete={(v) => next({ visual: v })} />}
+
+        {current.id !== "intro" && current.id !== "done" && current.id !== "visual" && (
           <MicGate mic={mic}>
             {current.id === "room" && (
               <RoomStep

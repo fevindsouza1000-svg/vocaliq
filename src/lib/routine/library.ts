@@ -261,6 +261,28 @@ export const LIBRARY: PracticeExercise[] = [
     how: ["Split the run into 3–4 note chunks.", "Sing each chunk slowly on “ah”.", "Join chunks and increase tempo gradually."],
     reps: "5–8 passes.", listenFor: ["Every note distinct and in tune"], avoid: ["Speeding up before it's clean"],
   },
+  /* ------------------------- Articulation & posture ---------------------- */
+  {
+    id: "art-vowel-mirror", title: "Vowel shaping in a mirror", blocks: ["articulation"], levels: ALL, pathway: "any", intensity: "gentle", tool: { href: "/studio/visual", label: "Open the visual vowel exercise" },
+    what: "Sing AH, EE, OO, EH and OH on one comfortable note while watching your mouth in a mirror or the camera view.",
+    why: "Clear, distinct vowel shapes make words intelligible and help keep the tone balanced.",
+    how: ["Sing each vowel for four counts.", "Notice the jaw dropping for AH and OH, lips rounding for OO, a gentle spread for EE.", "Repeat, keeping the shapes relaxed rather than exaggerated."],
+    reps: "3 rounds of the five vowels.", listenFor: ["Each vowel sounding distinct", "No change of pitch between vowels"], avoid: ["Forcing the mouth into extreme shapes", "Pulling the corners of the mouth back hard on EE"],
+  },
+  {
+    id: "art-jaw-release", title: "Jaw and tongue release", blocks: ["articulation", "posture", "warmup"], levels: ALL, pathway: "any", intensity: "gentle",
+    what: "Gentle massage of the jaw hinge, then easy “ya-ya-ya” and “la-la-la” on a comfortable note with a loose, dropping jaw.",
+    why: "Releases habitual jaw and tongue holding that can restrict resonance and articulation.",
+    how: ["Massage just in front of the ears in small circles for 20 seconds.", "Let the jaw hang open; sing slow “ya-ya-ya” moving only the tongue.", "Then “la-la-la” with a loose jaw."],
+    reps: "2 minutes total.", listenFor: ["Easy, unforced movement", "Sound staying steady while the jaw moves"], avoid: ["Clenching between repetitions"],
+  },
+  {
+    id: "po-alignment", title: "Alignment & shoulder release", blocks: ["posture", "warmup"], levels: ALL, pathway: "any", intensity: "gentle",
+    what: "Stand or sit tall: feet grounded, knees soft, shoulder rolls and a gentle neck release, then a few low, easy breaths.",
+    why: "Balanced alignment lets the breath work without the shoulders lifting or the neck tightening.",
+    how: ["Roll the shoulders back and down five times.", "Let the head float level — chin neither raised nor tucked.", "Breathe in low, feeling the belly and sides expand, shoulders still."],
+    reps: "1–2 minutes before singing.", listenFor: ["Breath that's quiet and low"], avoid: ["Raising the shoulders on the inhale", "Lifting the chin for high notes"],
+  },
   /* --------------------------------- Song -------------------------------- */
   {
     id: "song-apply", title: "Song application", blocks: ["song"], levels: ALL, pathway: "any", intensity: "moderate",

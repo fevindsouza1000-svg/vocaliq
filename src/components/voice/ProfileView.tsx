@@ -164,10 +164,25 @@ export function ProfileView({ assessment }: { assessment: AssessmentRecord }) {
         </Item>
         <Item title="Agility" item={p.agility} />
         <Item title="Register transitions" item={p.registerTransitions} />
-        <div className="flex flex-col rounded-2xl border border-dashed border-ink-600 p-5">
-          <h3 className="mb-2 font-display text-xl text-paper-dim">Visible technique</h3>
-          <p className="text-sm text-paper-mute">Mouth, jaw and posture observations come from the optional camera step.</p>
-        </div>
+        {p.visibleTechnique ? (
+          <Item title="Visible technique" item={p.visibleTechnique}>
+            {(v) => (
+              <ul className="space-y-1.5 text-sm text-paper-dim">
+                {v.observations.map((o) => (
+                  <li key={o.text} className="flex gap-2">
+                    <span className={o.tone === "good" ? "text-tune" : o.tone === "focus" ? "text-warn" : "text-paper-mute"}>·</span>
+                    {o.text}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Item>
+        ) : (
+          <div className="flex flex-col rounded-2xl border border-dashed border-ink-600 p-5">
+            <h3 className="mb-2 font-display text-xl text-paper-dim">Visible technique</h3>
+            <p className="text-sm text-paper-mute">Mouth, jaw and posture observations come from the optional camera step.</p>
+          </div>
+        )}
       </div>
     </div>
   );
