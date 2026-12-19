@@ -20,7 +20,17 @@ export const KEYS = {
   equipment: `${PREFIX}equipment`,
   results: `${PREFIX}results`,
   assessments: `${PREFIX}assessments`,
+  practice: `${PREFIX}practice`,
 } as const;
+
+/** One completed routine item. */
+export interface PracticeEntry {
+  /** Local calendar date, YYYY-MM-DD. */
+  date: string;
+  exerciseId: string;
+  seconds: number;
+  completedAt: string;
+}
 
 export const MAX_ASSESSMENTS = 50;
 
@@ -45,6 +55,7 @@ interface Schema {
   [KEYS.equipment]: EquipmentCheck;
   [KEYS.results]: ExerciseResult[];
   [KEYS.assessments]: AssessmentRecord[];
+  [KEYS.practice]: PracticeEntry[];
 }
 
 const cache = new Map<string, { raw: string | null; value: unknown }>();

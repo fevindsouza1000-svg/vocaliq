@@ -59,7 +59,7 @@ export interface VocalProfile {
 
 const missing = <T,>(evidence: string): ProfileItem<T> => ({ value: null, confidence: "insufficient", evidence });
 
-const GOAL_AREAS: Partial<Record<Goal, FocusArea[]>> = {
+export const GOAL_AREAS: Partial<Record<Goal, FocusArea[]>> = {
   "pitch-accuracy": ["pitch-accuracy", "intonation"],
   range: ["range"],
   "breath-control": ["breath"],

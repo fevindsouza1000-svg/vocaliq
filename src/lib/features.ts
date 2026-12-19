@@ -34,7 +34,7 @@ export const FEATURES = {
   guidedAssessment: { id: "guidedAssessment", label: "Guided assessment", phase: 4, status: "available" },
   vocalProfile: { id: "vocalProfile", label: "Vocal profile with confidence levels", phase: 4, status: "available" },
   aiCoach: { id: "aiCoach", label: "AI coaching interpretation", phase: 4, status: "planned" },
-  routines: { id: "routines", label: "Personalised daily routines", phase: 5, status: "planned" },
+  routines: { id: "routines", label: "Personalised daily routines with timers", phase: 5, status: "available" },
   progressHistory: { id: "progressHistory", label: "Saved results history & trend charts", phase: 2, status: "available" },
   progress: { id: "progress", label: "Assessment comparisons & weekly/monthly views", phase: 5, status: "planned" },
   cloudSync: { id: "cloudSync", label: "Optional account & cloud sync", phase: 5, status: "planned" },

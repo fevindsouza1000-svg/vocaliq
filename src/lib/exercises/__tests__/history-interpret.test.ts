@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { conditionsDiffer, practiceDays } from "../history";
+import { conditionsDiffer, practiceDays, practiceStreak, localDate } from "../history";
 import { interpretMatch, interpretSustain, interpretRange } from "../interpret";
 import { joinSamples } from "../build";
 import type { ExerciseResult, RecordingConditions } from "../types";
@@ -18,6 +18,19 @@ describe("history", () => {
     const rs = [mk(new Date(2026, 11, 19, 9)), mk(new Date(2026, 11, 19, 10)), mk(new Date(2026, 11, 17)), mk(new Date(2026, 11, 1))];
     expect(practiceDays(rs, 7, now)).toBe(2);
     expect(practiceDays(rs, 30, now)).toBe(3);
+  });
+});
+
+describe("practiceStreak", () => {
+  it("counts consecutive days ending today or yesterday", () => {
+    expect(practiceStreak(["2026-12-17", "2026-12-18", "2026-12-19"], "2026-12-19")).toBe(3);
+    expect(practiceStreak(["2026-12-17", "2026-12-18"], "2026-12-19")).toBe(2);
+    expect(practiceStreak(["2026-12-15", "2026-12-18"], "2026-12-19")).toBe(1);
+    expect(practiceStreak([], "2026-12-19")).toBe(0);
+    expect(practiceStreak(["2026-11-30", "2026-12-01"], "2026-12-01")).toBe(2);
+  });
+  it("formats local dates", () => {
+    expect(localDate(new Date(2026, 0, 5))).toBe("2026-01-05");
   });
 });
 
@@ -72,5 +85,13 @@ describe("interpretTone", () => {
     const o = interpretTone({ ...base, hnrDb: 9, h1h2Db: -3 }).map((x) => x.text).join(" ");
     expect(o).toContain("style choice");
     expect(o).toContain("pressed");
+  });
+});
+
+import { previousDay } from "@/hooks/useToday";
+describe("previousDay", () => {
+  it("crosses month and year boundaries", () => {
+    expect(previousDay("2026-03-01")).toBe("2026-02-28");
+    expect(previousDay("2027-01-01")).toBe("2026-12-31");
   });
 });

@@ -1,9 +1,11 @@
 "use client";
 import Link from "next/link";
-import { ArrowRight, AudioWaveform, Check, Drum, Mic2, Lock } from "lucide-react";
+import { ArrowRight, AudioWaveform, Check, Drum, Lock } from "lucide-react";
 import { useProfile, useEquipmentCheck, useResults, useAssessments } from "@/hooks/useStore";
 import { ButtonLink, Card, CardTitle, Eyebrow, Pill, cx } from "@/components/ui/primitives";
 import { FeatureList } from "@/components/ui/FeatureList";
+import { useTodayRoutine } from "@/components/routine/useTodayRoutine";
+import { findExercise } from "@/lib/routine/library";
 import { EXPERIENCE_OPTIONS, GOAL_OPTIONS, STYLE_OPTIONS, labelFor } from "@/lib/profile/types";
 
 function greeting(): string {
@@ -44,24 +46,12 @@ export function DashboardView() {
             {profile.cameraAnalysis && <StepRow n={3} done={!!camDone} label="Check camera framing" href="/assessment#equipment" />}
             <StepRow n={profile.cameraAnalysis ? 4 : 3} done={practised} label="Try the measured exercises: pitch matching, sustained note, range" href="/studio#exercises" />
             <StepRow n={profile.cameraAnalysis ? 5 : 4} done={assessed} label="Take the guided vocal assessment" href="/assessment/run" />
-            <StepRow n={profile.cameraAnalysis ? 6 : 5} done={false} locked label="Receive your personalised routine" note="Needs assessment" />
+            <StepRow n={profile.cameraAnalysis ? 6 : 5} done={assessed} label="Follow your personalised routine" href="/routine" />
           </ol>
         </Card>
 
         {/* Today */}
-        <Card>
-          <CardTitle>Today&apos;s training</CardTitle>
-          <div className="flex items-baseline gap-2">
-            <span className="font-display text-6xl text-paper tabular">{profile.dailyMinutes}</span>
-            <span className="text-paper-mute">minute budget</span>
-          </div>
-          <p className="mt-4 text-sm leading-relaxed text-paper-dim">
-            Your routine will be generated from your assessment results, not a generic template. Until then, use the Practice Studio for live pitch work against a reference.
-          </p>
-          <ButtonLink href="/studio" variant="secondary" className="mt-5 w-full">
-            <Mic2 size={16} /> Open Practice Studio
-          </ButtonLink>
-        </Card>
+        <TodayCard />
 
         {/* Quick tools */}
         <Link href="/studio" className="group">
@@ -171,5 +161,32 @@ function HeroCurve() {
       </svg>
       <p className="mt-3 text-xs text-paper-faint">Illustration of a pitch contour with vibrato on a held note.</p>
     </div>
+  );
+}
+
+function TodayCard() {
+  const state = useTodayRoutine();
+  if (!state) return <Card className="animate-pulse" />;
+  const { routine, done } = state;
+  const doneCount = routine.items.filter((i) => done.has(i.exerciseId)).length;
+  return (
+    <Card>
+      <CardTitle aside={<Pill tone={doneCount === routine.items.length ? "tune" : "neutral"}>{doneCount}/{routine.items.length}</Pill>}>Today&apos;s training</CardTitle>
+      <div className="mb-4 flex items-baseline gap-2">
+        <span className="font-display text-6xl text-paper tabular">{routine.totalMinutes}</span>
+        <span className="text-paper-mute">minutes</span>
+      </div>
+      <ul className="mb-5 space-y-1 text-sm">
+        {routine.items.slice(0, 5).map((it, i) => (
+          <li key={i} className={done.has(it.exerciseId) ? "text-paper-mute line-through decoration-ink-500" : "text-paper-dim"}>
+            {it.minutes} min · {findExercise(it.exerciseId)?.title ?? "Rest"}
+          </li>
+        ))}
+      </ul>
+      {routine.basis === "goals" && <p className="mb-4 text-xs text-warn">Provisional — based on your goals until you take the assessment.</p>}
+      <ButtonLink href="/routine" variant="secondary" className="w-full">
+        Open today&apos;s routine
+      </ButtonLink>
+    </Card>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 import { LineChart } from "lucide-react";
-import { useResults, deleteResult } from "@/hooks/useStore";
+import { useResults, deleteResult, usePractice } from "@/hooks/useStore";
 import { PageHeader, Card, CardTitle, ButtonLink, EmptyState, Pill } from "@/components/ui/primitives";
 import { FeatureList } from "@/components/ui/FeatureList";
 import { TrendChart, type TrendPoint } from "@/components/progress/TrendChart";
@@ -21,7 +21,8 @@ function trend<R extends ExerciseResult>(list: R[], value: (r: R) => number, det
 
 export function ProgressView() {
   const results = useResults();
-  if (results === undefined) return <div className="h-96 animate-pulse rounded-2xl bg-ink-900" aria-busy="true" />;
+  const practice = usePractice();
+  if (results === undefined || practice === undefined) return <div className="h-96 animate-pulse rounded-2xl bg-ink-900" aria-busy="true" />;
 
   const header = (
     <PageHeader eyebrow="Progress" title={<>Measured change, <span className="italic text-paper-dim">not noise.</span></>}>
@@ -29,7 +30,8 @@ export function ProgressView() {
     </PageHeader>
   );
 
-  if (results.length === 0) {
+  const activity = [...results, ...practice.map((p) => ({ createdAt: p.completedAt }))];
+  if (results.length === 0 && practice.length === 0) {
     return (
       <div>
         {header}
@@ -50,9 +52,9 @@ export function ProgressView() {
     <div>
       {header}
       <div className="mb-8 grid grid-cols-2 gap-3 md:grid-cols-4">
-        <MetricTile label="Saved results" value={String(results.length)} />
-        <MetricTile label="Practice days" value={String(practiceDays(results, 7))} unit="/ 7" sub="last 7 days" />
-        <MetricTile label="Practice days" value={String(practiceDays(results, 30))} unit="/ 30" sub="last 30 days" />
+        <MetricTile label="Routine items done" value={String(practice.length)} sub={`${results.length} saved measurements`} />
+        <MetricTile label="Practice days" value={String(practiceDays(activity, 7))} unit="/ 7" sub="last 7 days" />
+        <MetricTile label="Practice days" value={String(practiceDays(activity, 30))} unit="/ 30" sub="last 30 days" />
         <MetricTile label="Exercises used" value={String(new Set(results.map((r) => r.exercise)).size)} unit="/ 3" />
       </div>
 

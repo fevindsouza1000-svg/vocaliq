@@ -1,6 +1,6 @@
 "use client";
 import { useSyncExternalStore } from "react";
-import { read, subscribe, write, KEYS, MAX_RESULTS, MAX_ASSESSMENTS, type EquipmentCheck } from "@/lib/storage/local-store";
+import { read, subscribe, write, KEYS, MAX_RESULTS, MAX_ASSESSMENTS, type EquipmentCheck, type PracticeEntry } from "@/lib/storage/local-store";
 import type { AssessmentRecord } from "@/lib/assessment/types";
 import type { ExerciseResult } from "@/lib/exercises/types";
 import type { UserProfile } from "@/lib/profile/types";
@@ -72,4 +72,19 @@ export function saveAssessment(a: AssessmentRecord): void {
 
 export function deleteAssessment(id: string): void {
   write(KEYS.assessments, (read(KEYS.assessments) ?? []).filter((x) => x.id !== id));
+}
+
+const NO_PRACTICE: PracticeEntry[] = [];
+
+export function usePractice(): PracticeEntry[] | undefined {
+  return useSyncExternalStore(subscribe, () => read(KEYS.practice) ?? NO_PRACTICE, () => undefined);
+}
+
+export function logPractice(e: PracticeEntry): void {
+  const cur = (read(KEYS.practice) ?? []).filter((x) => !(x.date === e.date && x.exerciseId === e.exerciseId));
+  write(KEYS.practice, [...cur, e].slice(-3000));
+}
+
+export function unlogPractice(date: string, exerciseId: string): void {
+  write(KEYS.practice, (read(KEYS.practice) ?? []).filter((x) => !(x.date === date && x.exerciseId === exerciseId)));
 }

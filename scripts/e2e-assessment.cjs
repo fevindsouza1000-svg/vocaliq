@@ -78,6 +78,28 @@ const btn = (page, name) => page.getByRole("button", { name, exact: true });
     if (p.pitchAccuracy.confidence !== "low") fail("noisy room should cap confidence at low, got " + p.pitchAccuracy.confidence);
     if (!p.focusAreas.length || p.focusAreas[0].area !== "pitch-accuracy") fail("pitch accuracy should be the top focus area");
   }
+  // Routine generated from this profile
+  await page.goto(BASE + "/routine");
+  await page.waitForSelector("text=Today's vocal training");
+  if (await page.locator("text=Provisional routine").count()) fail("routine should be based on the assessment");
+  const firstFocus = await page.locator("ol[aria-label=\"Today's routine\"] > li").nth(1).innerText();
+  console.log("Routine item 2:", firstFocus.replace(/\s+/g, " ").slice(0, 80));
+  if (!/Pitch accuracy/i.test(firstFocus)) fail("first focus block should be pitch accuracy");
+  await page.locator("ol[aria-label=\"Today's routine\"] > li").nth(1).locator("button[aria-expanded]").click();
+  await page.waitForSelector("text=Why today:");
+  await btn(page, "Start timer").click();
+  await page.waitForTimeout(1300);
+  const t = await page.locator("[role=timer]").innerText();
+  console.log("Timer after 1.3s:", t);
+  await page.locator("ol[aria-label=\"Today's routine\"] > li").nth(0).locator("button[aria-pressed]").click();
+  await page.waitForSelector("text=1/");
+  await page.screenshot({ path: OUT + "/42-routine.png", fullPage: true });
+  await page.goto(BASE + "/");
+  await page.waitForSelector("text=Today's training");
+  await page.screenshot({ path: OUT + "/43-dashboard.png", fullPage: true });
+  const practice = await page.evaluate(() => JSON.parse(localStorage.getItem("vocaliq:v1:practice") || "[]"));
+  if (practice.length !== 1) fail("one practice entry expected, got " + practice.length);
+
   console.log("ERRORS:", JSON.stringify(errors));
   if (errors.length) process.exitCode = 1;
   await browser.close();
