@@ -12,10 +12,11 @@ export interface Vision {
   delegate: "GPU" | "CPU";
 }
 
-let pending: Promise<Vision> | null = null;
+const pending: Partial<Record<"GPU" | "CPU", Promise<Vision>>> = {};
 
-export function loadVision(): Promise<Vision> {
-  pending ??= (async () => {
+/** @param prefer "CPU" forces CPU inference (fallback for devices whose GPU path fails at run time). */
+export function loadVision(prefer: "GPU" | "CPU" = "GPU"): Promise<Vision> {
+  pending[prefer] ??= (async () => {
     const { FilesetResolver, FaceLandmarker, PoseLandmarker } = await import("@mediapipe/tasks-vision");
     const fileset = await FilesetResolver.forVisionTasks("/mediapipe/wasm");
     const makeFace = (delegate: "GPU" | "CPU") =>
@@ -26,11 +27,12 @@ export function loadVision(): Promise<Vision> {
         outputFaceBlendshapes: true,
         outputFacialTransformationMatrixes: true,
       });
-    let delegate: "GPU" | "CPU" = "GPU";
+    let delegate: "GPU" | "CPU" = prefer;
     let face: FaceLandmarker;
     try {
-      face = await makeFace("GPU");
+      face = await makeFace(prefer);
     } catch {
+      if (prefer === "CPU") throw new Error("Face tracking unavailable");
       delegate = "CPU";
       face = await makeFace("CPU");
     }
@@ -46,8 +48,8 @@ export function loadVision(): Promise<Vision> {
     }
     return { face, pose, delegate };
   })().catch((e) => {
-    pending = null; // allow retry
+    delete pending[prefer]; // allow retry
     throw e;
   });
-  return pending;
+  return pending[prefer]!;
 }

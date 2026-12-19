@@ -282,3 +282,58 @@ export function DeleteResultButton({ onDelete }: { onDelete: () => void }) {
     </button>
   );
 }
+
+/** Scrolls itself into view when it appears, so a new result is never off-screen. */
+export function ScrollHere() {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    ref.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, []);
+  return <div ref={ref} className="-mt-24 h-0 pt-24" aria-hidden />;
+}
+
+/**
+ * Live feedback while recording, so the singer always knows whether the
+ * microphone is actually hearing them. Purely descriptive; no scoring.
+ */
+export function LiveHint({ mic }: { mic: Mic }) {
+  const [state, setState] = useState<{ kind: "quiet" | "unclear" | "ok" | "suspended" | "idle"; note?: string }>({ kind: "idle" });
+  useEffect(() => {
+    const engine = mic.engine;
+    if (!engine) return;
+    let quietSince = performance.now();
+    let unvoicedSince = performance.now();
+    let last = 0;
+    const unsub = engine.subscribe((s) => {
+      const now = performance.now();
+      if (s.frame.rms >= 0.003) quietSince = now;
+      if (s.frame.freq !== null) unvoicedSince = now;
+      if (now - last < 250) return;
+      last = now;
+      if (now - quietSince > 1500) setState({ kind: "quiet" });
+      else if (now - unvoicedSince > 2000) setState({ kind: "unclear" });
+      else if (s.smoothedFreq) setState({ kind: "ok", note: midiToName(Math.round(freqToMidi(s.smoothedFreq))) });
+    });
+    // No audio frames at all usually means the browser is holding audio (Safari).
+    const iv = setInterval(() => {
+      if (mic.session?.suspended) setState({ kind: "suspended" });
+    }, 1000);
+    return () => {
+      unsub();
+      clearInterval(iv);
+    };
+  }, [mic.engine, mic.session]);
+
+  if (state.kind === "idle") return null;
+  const msg = {
+    suspended: { tone: "text-warn", text: "Your browser paused audio. Tap anywhere on the page to enable it." },
+    quiet: { tone: "text-warn", text: "We can't hear you yet — move closer to the microphone or sing a little louder." },
+    unclear: { tone: "text-warn", text: "We hear sound but no clear note — sing a steady “ah” on one pitch." },
+    ok: { tone: "text-tune", text: `Hearing you${state.note ? ` · ${state.note}` : ""}` },
+  }[state.kind];
+  return (
+    <p role="status" aria-live="polite" className={cx("text-sm", msg.tone)}>
+      {msg.text}
+    </p>
+  );
+}

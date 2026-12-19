@@ -48,3 +48,21 @@ describe("PitchTracker", () => {
     expect(medianFreq([{ t: 0, freq: null, clarity: 0, rms: 0 }])).toBeNull();
   });
 });
+
+describe("PitchTracker — real-microphone conditions", () => {
+  const tracker = new PitchTracker(N);
+  it("detects a quiet voice (~-45 dBFS, typical laptop mic with auto-gain off)", () => {
+    const r = tracker.analyse(voiced(196, { amp: 0.012 }), SR, 0);
+    expect(r.rms).toBeLessThan(0.01); // would have been gated as silence before
+    expect(r.freq).not.toBeNull();
+    expect(Math.abs(1200 * Math.log2(r.freq! / 196))).toBeLessThan(5);
+  });
+  it("detects a breathy voice (noise ~10 dB below the voice)", () => {
+    const r = tracker.analyse(voiced(262, { amp: 0.3, noise: 0.05 }), SR, 0);
+    expect(r.freq).not.toBeNull();
+    expect(Math.abs(1200 * Math.log2(r.freq! / 262))).toBeLessThan(15);
+  });
+  it("still rejects quiet broadband noise", () => {
+    expect(tracker.analyse(voiced(1, { amp: 0, noise: 0.01 }), SR, 0).freq).toBeNull();
+  });
+});

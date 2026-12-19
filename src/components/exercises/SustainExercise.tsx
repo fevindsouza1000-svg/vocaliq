@@ -17,7 +17,7 @@ import type { SustainResult } from "@/lib/exercises/types";
 import { Button, Card, CardTitle, Pill } from "@/components/ui/primitives";
 import { PianoStrip, PitchCurve } from "@/components/media/visualizers";
 import { signed, signedCents } from "@/lib/format";
-import { type Mic, ConfidenceBadge, ExerciseLayout, MetricTile, MicGate, ObservationList, SaveBar, TakeContour, TakePlayer } from "./parts";
+import { type Mic, ScrollHere, LiveHint, ConfidenceBadge, ExerciseLayout, MetricTile, MicGate, ObservationList, SaveBar, TakeContour, TakePlayer } from "./parts";
 import { RecentResults } from "./RecentResults";
 import { useNotation } from "./useNotation";
 import { useTakeRecorder } from "./useTakeRecorder";
@@ -126,7 +126,10 @@ export function SustainBody({ mic, onComplete, fixedTarget, maxSec = MAX_SEC }: 
           </div>
           <div className="p-4 sm:p-5">
             <PitchCurve engine={mic.engine} a4={a4} saMidi={saMidi} notation={sargam ? "sargam" : "western"} targetMidi={effectiveTarget} windowSec={12} className="h-56 sm:h-64" />
-            <p className="mt-2 text-xs text-paper-mute">Recording stops automatically about a second after you stop singing.</p>
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs text-paper-mute">Recording stops automatically about a second after you stop singing.</p>
+              <LiveHint mic={mic} />
+            </div>
           </div>
           {!rec.recording && fixedTarget === undefined && (
             <div className="border-t border-ink-700 p-4 sm:p-5">
@@ -167,6 +170,7 @@ function SustainResults({ outcome, saved, a4, mode, onSave, onRetry }: { outcome
   const { metrics: m, confidence } = outcome;
   return (
     <Card>
+      <ScrollHere />
       <CardTitle aside={<ConfidenceBadge c={confidence} />}>Your result</CardTitle>
       {!m || confidence.level === "insufficient" ? (
         <>

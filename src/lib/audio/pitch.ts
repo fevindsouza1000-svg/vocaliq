@@ -31,8 +31,10 @@ export interface PitchTrackerOptions {
 }
 
 export const DEFAULT_PITCH_OPTIONS: Required<PitchTrackerOptions> = {
-  minClarity: 0.9,
-  minRms: 0.01, // ≈ -40 dBFS
+  // Tuned for real microphones with browser auto-gain OFF: laptop mics often
+  // deliver a sung voice at -45 to -30 dBFS, and room reverb lowers clarity.
+  minClarity: 0.85,
+  minRms: 0.003, // ≈ -50 dBFS
   minFreq: 60, // below a bass's low C2 (65 Hz)
   maxFreq: 1600, // above soprano high G6 (1568 Hz)
 };

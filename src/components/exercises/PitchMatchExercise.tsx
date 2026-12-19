@@ -17,7 +17,7 @@ import { Button, Card, CardTitle, Notice, cx } from "@/components/ui/primitives"
 import { PitchCurve } from "@/components/media/visualizers";
 import { centsColor } from "@/components/media/useCanvasLoop";
 import { signedCents } from "@/lib/format";
-import { type Mic, ConfidenceBadge, ExerciseLayout, MetricTile, MicGate, ObservationList, SaveBar, TakePlayer } from "./parts";
+import { type Mic, ScrollHere, LiveHint, ConfidenceBadge, ExerciseLayout, MetricTile, MicGate, ObservationList, SaveBar, TakePlayer } from "./parts";
 import { RecentResults } from "./RecentResults";
 import { useNotation } from "./useNotation";
 
@@ -192,6 +192,11 @@ export function PitchMatchBody({ mic, onComplete }: PitchMatchBodyProps) {
             </div>
           </div>
 
+          {running && (
+            <div className="border-t border-ink-700 px-5 py-3 sm:px-6">
+              <LiveHint mic={mic} />
+            </div>
+          )}
           {trials.length > 0 && (
             <div className="flex flex-wrap gap-2 border-t border-ink-700 px-5 py-4 sm:px-6">
               {trials.map((t, i) => (
@@ -267,6 +272,7 @@ function MatchResults({ outcome, saved, mode, onSave, onRetry }: { outcome: Outc
   const { summary, confidence } = outcome;
   return (
     <Card>
+      <ScrollHere />
       <CardTitle aside={<ConfidenceBadge c={confidence} />}>Your result</CardTitle>
       {!summary || confidence.level === "insufficient" ? (
         <>

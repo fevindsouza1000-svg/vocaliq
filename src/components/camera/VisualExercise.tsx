@@ -8,7 +8,7 @@ import { analyseMouthPixels, samplePatch } from "@/lib/camera/tongue";
 import { summariseVisual, VOWELS, type PhaseCapture, type VisualSummary, type Vowel } from "@/lib/camera/analysis";
 import { sleep } from "@/lib/exercises/build";
 import { Button, Card, CardTitle, Notice, Pill, cx } from "@/components/ui/primitives";
-import { ConfidenceBadge } from "@/components/exercises/parts";
+import { ConfidenceBadge, ScrollHere } from "@/components/exercises/parts";
 import { PermissionError } from "@/components/media/PermissionError";
 
 type Phase = { kind: "idle" } | { kind: "baseline"; left: number } | { kind: "ready"; vowel: Vowel; left: number } | { kind: "capture"; vowel: Vowel; left: number } | { kind: "done" };
@@ -60,6 +60,7 @@ export function VisualExercise({ onComplete, continueLabel = "Use this & continu
     let raf = 0;
     let n = 0;
     let lastTs = 0;
+    let failures = 0;
     const loop = () => {
       raf = requestAnimationFrame(loop);
       const v = video.current;
@@ -71,7 +72,19 @@ export function VisualExercise({ onComplete, continueLabel = "Use this & continu
       const aspect = v.videoWidth / v.videoHeight;
       const cap = target.current;
       if (cap) cap.attempted++;
-      const res = vision.face.detectForVideo(v, ts);
+      let res: ReturnType<typeof vision.face.detectForVideo>;
+      try {
+        res = vision.face.detectForVideo(v, ts);
+        failures = 0;
+      } catch {
+        // Some devices' GPU path fails at run time: fall back to CPU, then give up honestly.
+        if (++failures === 5) {
+          cancelAnimationFrame(raf);
+          if (vision.delegate === "GPU") loadVision("CPU").then(setVision).catch(() => setLoadError("Face tracking isn't working on this device. Try a different browser or device."));
+          else setLoadError("Face tracking isn't working on this device. Try a different browser or device.");
+        }
+        return;
+      }
       const lm = res.faceLandmarks?.[0] as Pt[] | undefined;
       let frame: FaceFrame | null = null;
       if (lm) {
@@ -85,8 +98,13 @@ export function VisualExercise({ onComplete, continueLabel = "Use this & continu
       drawFace(overlay.current, lm ?? null);
       let shoulders: boolean | null = null;
       if (vision.pose && n % 2 === 0) {
-        const pr = vision.pose.detectForVideo(v, ts);
-        const pl = pr.landmarks?.[0] as Pt[] | undefined;
+        let pr: ReturnType<NonNullable<typeof vision.pose>["detectForVideo"]> | null = null;
+        try {
+          pr = vision.pose.detectForVideo(v, ts);
+        } catch {
+          pr = null; // posture is optional; face analysis continues
+        }
+        const pl = pr?.landmarks?.[0] as Pt[] | undefined;
         if (pl) {
           const p = poseFrameMetrics(pl, aspect, ts / 1000);
           shoulders = p.visible;
@@ -213,6 +231,7 @@ function VisualResults({ s, onContinue, continueLabel, onRetry }: { s: VisualSum
   const num = (x: number | null) => (x === null ? "—" : x.toFixed(2));
   return (
     <Card>
+      <ScrollHere />
       <CardTitle aside={<ConfidenceBadge c={{ level: s.confidence, reasons: [] }} />}>Visible technique</CardTitle>
       <p className="mb-4 text-xs text-paper-mute">Face tracked in {Math.round(s.trackingQuality * 100)}% of frames. These are observations of visible movement only — the camera can&apos;t see inside your mouth or throat.</p>
       <div className="mb-5 overflow-x-auto">

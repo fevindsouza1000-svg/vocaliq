@@ -14,7 +14,7 @@ import { EXERCISES } from "@/lib/exercises/catalog";
 import type { RangeResult } from "@/lib/exercises/types";
 import { Button, Card, CardTitle } from "@/components/ui/primitives";
 import { PianoStrip, PitchCurve } from "@/components/media/visualizers";
-import { type Mic, ConfidenceBadge, ExerciseLayout, MetricTile, MicGate, ObservationList, SaveBar, TakeContour, TakePlayer } from "./parts";
+import { type Mic, ScrollHere, LiveHint, ConfidenceBadge, ExerciseLayout, MetricTile, MicGate, ObservationList, SaveBar, TakeContour, TakePlayer } from "./parts";
 import { RecentResults } from "./RecentResults";
 import { useNotation } from "./useNotation";
 import { useTakeRecorder } from "./useTakeRecorder";
@@ -107,13 +107,17 @@ export function RangeBody({ mic, onComplete }: RangeBodyProps) {
           </div>
           <div className="p-4 sm:p-5">
             <PitchCurve engine={mic.engine} a4={a4} saMidi={saMidi} notation={sargam ? "sargam" : "western"} windowSec={12} className="h-56 sm:h-64" />
-            <p className="mt-2 text-xs text-paper-mute">Stops automatically when you finish, or after {MAX_SEC} s.</p>
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs text-paper-mute">Stops automatically when you finish, or after {MAX_SEC} s.</p>
+              <LiveHint mic={mic} />
+            </div>
           </div>
         </Card>
       </MicGate>
 
       {outcome && (
         <Card>
+          <ScrollHere />
           <CardTitle aside={<ConfidenceBadge c={outcome.confidence} />}>Observed range</CardTitle>
           {!outcome.metrics || outcome.confidence.level === "insufficient" ? (
             <>

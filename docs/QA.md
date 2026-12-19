@@ -16,6 +16,14 @@ _Last run: 2026-12-19, production build, headless Chromium (Playwright) with fak
 | `scripts/e2e-conditions.cjs` | Noisy room (≈12 dB SNR): classified "noisy", pitch still A3, vibrato still 5.5 Hz, confidence **Low**. Poorly lit face: tracked, but experimental tongue reading says "No reading" | ✅ |
 | `scripts/e2e-qa.cjs` | axe WCAG 2.1 A/AA scan of all 13 pages (no serious/critical issues), no horizontal overflow at 390 px, MediaPipe assets requested only on the camera page | ✅ |
 
+## Fixes after first real-user report ("no results")
+
+- **Results off-screen:** result cards now scroll themselves into view (on phones they appeared below the fold).
+- **Safari/iOS silent engine:** the AudioContext is now created and resumed inside the tap, before awaiting microphone permission; if still suspended, the next tap resumes it and the UI says so.
+- **Real voices ignored:** silence gate lowered from −40 to −50 dBFS and clarity threshold from 0.90 to 0.85 — laptop mics with auto-gain off often deliver a sung voice at −45 dBFS. New unit tests (quiet and breathy voices detected, quiet noise still rejected) and `scripts/e2e-realworld.cjs` (quiet G3 voice heard and measured on a 390 px screen, result visible without scrolling).
+- **Live hint while recording:** “Hearing you · G3” / “We can't hear you yet” / “No clear note”, so it's always clear whether the microphone works.
+- **Camera:** per-frame failures on the GPU path now fall back to CPU, then show a clear message instead of silently producing nothing.
+
 ## Fixes made during QA
 
 - **Contrast:** `paper-mute` and `paper-faint` tokens raised to ≥4.5:1 on every surface; chart/canvas label alpha raised.

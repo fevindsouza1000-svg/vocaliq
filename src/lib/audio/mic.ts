@@ -76,6 +76,11 @@ export class MicSession {
     if (typeof navigator === "undefined" || !navigator.mediaDevices?.getUserMedia) {
       throw new MicPermissionError("This browser does not support microphone access (a secure https context is required).", "unsupported");
     }
+    // Create and resume the AudioContext synchronously, inside the user's tap.
+    // Safari (iOS/macOS) only lets audio start from a user gesture; awaiting
+    // permission first would lose the gesture and leave the engine silent.
+    const context = new AudioContext({ latencyHint: "interactive" });
+    const resuming = context.state === "suspended" ? context.resume().catch(() => {}) : Promise.resolve();
     let stream: MediaStream;
     try {
       stream = await navigator.mediaDevices.getUserMedia({
@@ -90,11 +95,11 @@ export class MicSession {
         video: false,
       });
     } catch (e) {
+      void context.close();
       throw toMicError(e);
     }
-    const context = new AudioContext({ latencyHint: "interactive" });
     try {
-      if (context.state === "suspended") await context.resume();
+      await resuming;
       if (!context.audioWorklet) throw new Error("AudioWorklet unsupported");
       await context.audioWorklet.addModule(CAPTURE_WORKLET_URL);
     } catch {
@@ -102,7 +107,20 @@ export class MicSession {
       await context.close();
       throw new MicPermissionError("This browser can't run VocalIQ's audio engine (AudioWorklet). Please use a current version of Chrome, Edge, Firefox or Safari.", "unsupported");
     }
+    // If the browser still holds audio suspended, resume on the next tap anywhere.
+    if (context.state === "suspended") {
+      const wake = () => {
+        void context.resume();
+        if (context.state !== "suspended") window.removeEventListener("pointerdown", wake);
+      };
+      window.addEventListener("pointerdown", wake);
+    }
     return new MicSession(stream, context, opts.fftSize ?? 2048, opts.chunkSize ?? 512);
+  }
+
+  /** True while the browser is holding audio processing (needs a tap to resume). */
+  get suspended(): boolean {
+    return this.context.state === "suspended";
   }
 
   get sampleRate(): number {

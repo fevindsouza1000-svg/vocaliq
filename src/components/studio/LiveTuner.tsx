@@ -6,6 +6,7 @@ import { Button, Card, Pill, cx } from "@/components/ui/primitives";
 import { PitchCurve, LevelMeter, PianoStrip } from "@/components/media/visualizers";
 import { PermissionError } from "@/components/media/PermissionError";
 import { centsColor } from "@/components/media/useCanvasLoop";
+import { LiveHint } from "@/components/exercises/parts";
 import { playReferenceNote } from "@/lib/audio/tone";
 
 interface Props {
@@ -114,6 +115,11 @@ export function LiveTuner({ a4, notation, saMidi }: Props) {
         </div>
       </div>
 
+      {live && (
+        <div className="border-t border-ink-700 px-5 py-3 sm:px-6">
+          <LiveHint mic={mic} />
+        </div>
+      )}
       {mic.error && (
         <div className="px-6 pb-6">
           <PermissionError kind="microphone" error={mic.error} />

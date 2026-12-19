@@ -12,7 +12,7 @@ import type { Take } from "@/lib/audio/engine";
 import { Button, Card, CardTitle, Pill } from "@/components/ui/primitives";
 import { PitchCurve } from "@/components/media/visualizers";
 import { LevelMeter } from "@/components/media/visualizers";
-import { ConfidenceBadge, MetricTile, TakeContour, TakePlayer, type Mic } from "@/components/exercises/parts";
+import { ConfidenceBadge, MetricTile, TakeContour, TakePlayer, ScrollHere, LiveHint, type Mic } from "@/components/exercises/parts";
 import { useTakeRecorder } from "@/components/exercises/useTakeRecorder";
 import { useNotation } from "@/components/exercises/useNotation";
 
@@ -74,8 +74,14 @@ export function SpeakingStep({ mic, noiseFloorDbfs, onComplete }: { mic: Mic; no
       <blockquote className="mb-5 rounded-xl border border-ink-700 bg-ink-950/50 p-5 font-display text-xl leading-relaxed text-paper">{READING_PASSAGE}</blockquote>
       <RecordBar recording={rec.recording} elapsed={rec.elapsed} max={30} onStart={() => (setOut(null), rec.start())} onStop={rec.stop} label="Record reading" />
       {rec.recording && <PitchCurve engine={mic.engine} a4={a4} windowSec={10} className="mt-4 h-40" />}
+      {rec.recording && (
+        <div className="mt-3">
+          <LiveHint mic={mic} />
+        </div>
+      )}
       {out && (
         <div className="mt-6 border-t border-ink-700 pt-5">
+          <ScrollHere />
           {out.metrics && out.confidence.level !== "insufficient" ? (
             <>
               <div className="mb-4 grid grid-cols-2 gap-3">
@@ -125,8 +131,14 @@ export function SongStep({ mic, noiseFloorDbfs, onComplete }: { mic: Mic; noiseF
       </p>
       <RecordBar recording={rec.recording} elapsed={rec.elapsed} max={75} onStart={() => (setOut(null), rec.start())} onStop={rec.stop} label="Record song" />
       {rec.recording && <PitchCurve engine={mic.engine} a4={a4} saMidi={saMidi} notation={sargam ? "sargam" : "western"} windowSec={12} className="mt-4 h-48" />}
+      {rec.recording && (
+        <div className="mt-3">
+          <LiveHint mic={mic} />
+        </div>
+      )}
       {out && (
         <div className="mt-6 border-t border-ink-700 pt-5">
+          <ScrollHere />
           {out.metrics && out.confidence.level !== "insufficient" ? (
             <>
               <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-3">
