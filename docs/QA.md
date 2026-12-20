@@ -24,6 +24,13 @@ _Last run: 2026-12-19, production build, headless Chromium (Playwright) with fak
 - **Live hint while recording:** “Hearing you · G3” / “We can't hear you yet” / “No clear note”, so it's always clear whether the microphone works.
 - **Camera:** per-frame failures on the GPU path now fall back to CPU, then show a clear message instead of silently producing nothing.
 
+## Second user report ("mic and camera do nothing") — 2026-12-20
+
+- The **live deployment** was tested in Chromium through the proxy: microphone pipeline, exercises and the five-vowel camera exercise all work. The fault is device/browser-specific, so a **Device check** page (/check) now runs each link (support, permission, engine state, audio arriving, loudness, pitch, camera picture, model load, face detection) and produces a copyable report.
+- Firefox: streams whose sample rate differs from the AudioContext's no longer crash; the context is rebuilt at the track's rate.
+- New guide (/guide), dashboard banner and help navigation.
+- Accounts: `scripts/e2e-account.cjs` signs a pre-confirmed test user in, verifies sync (including an automatic push after a local change) in the database and the analytics view, then deletes the account through the UI and verifies nothing remains.
+
 ## Fixes made during QA
 
 - **Contrast:** `paper-mute` and `paper-faint` tokens raised to ≥4.5:1 on every surface; chart/canvas label alpha raised.

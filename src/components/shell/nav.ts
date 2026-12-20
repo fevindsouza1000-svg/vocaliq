@@ -1,4 +1,4 @@
-import { LayoutGrid, AudioWaveform, UserRound, Mic2, ListChecks, LineChart, Settings2, type LucideIcon } from "lucide-react";
+import { LayoutGrid, AudioWaveform, UserRound, Mic2, ListChecks, LineChart, Settings2, CircleHelp, Stethoscope, CircleUser, ShieldCheck, type LucideIcon } from "lucide-react";
 
 export interface NavItem {
   href: string;
@@ -17,6 +17,13 @@ export const NAV: NavItem[] = [
   { href: "/routine", label: "My Routine", short: "Routine", icon: ListChecks, primary: true },
   { href: "/progress", label: "Progress", short: "Progress", icon: LineChart },
   { href: "/settings", label: "Settings", short: "Settings", icon: Settings2 },
+];
+
+export const HELP_NAV: NavItem[] = [
+  { href: "/guide", label: "How to use VocalIQ", short: "Guide", icon: CircleHelp },
+  { href: "/check", label: "Device check", short: "Check", icon: Stethoscope },
+  { href: "/account", label: "Account", short: "Account", icon: CircleUser },
+  { href: "/privacy", label: "Privacy", short: "Privacy", icon: ShieldCheck },
 ];
 
 export function isActive(pathname: string, href: string): boolean {

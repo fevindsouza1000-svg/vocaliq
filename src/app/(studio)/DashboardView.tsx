@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { ArrowRight, AudioWaveform, Check, Drum, Lock } from "lucide-react";
-import { useProfile, useEquipmentCheck, useResults, useAssessments } from "@/hooks/useStore";
+import { useProfile, useEquipmentCheck, useResults, useAssessments, updateProfile } from "@/hooks/useStore";
 import { ButtonLink, Card, CardTitle, Eyebrow, Pill, cx } from "@/components/ui/primitives";
 import { FeatureList } from "@/components/ui/FeatureList";
 import { useTodayRoutine } from "@/components/routine/useTodayRoutine";
@@ -29,6 +29,23 @@ export function DashboardView() {
 
   return (
     <div>
+      {!profile.guideDismissed && (
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-brass/30 bg-brass-glow p-5">
+          <div>
+            <p className="font-display text-2xl text-paper">New here? Start with the 2-minute guide.</p>
+            <p className="mt-1 text-sm text-paper-dim">How to allow the microphone, where results appear, and what to try first. If nothing responds, run the device check.</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <ButtonLink href="/guide">Read the guide</ButtonLink>
+            <ButtonLink href="/check" variant="secondary">
+              Device check
+            </ButtonLink>
+            <button onClick={() => updateProfile({ guideDismissed: true })} className="px-2 text-xs text-paper-mute hover:text-paper">
+              Dismiss
+            </button>
+          </div>
+        </div>
+      )}
       <header className="mb-10">
         <Eyebrow className="mb-3">{greeting()}</Eyebrow>
         <h1 className="font-display text-4xl leading-[1.05] sm:text-5xl">

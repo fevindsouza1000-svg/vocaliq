@@ -107,7 +107,31 @@ export class MicSession {
       await context.close();
       throw new MicPermissionError("This browser can't run VocalIQ's audio engine (AudioWorklet). Please use a current version of Chrome, Edge, Firefox or Safari.", "unsupported");
     }
-    // If the browser still holds audio suspended, resume on the next tap anywhere.
+    // Build the graph. Firefox refuses streams whose sample rate differs from the
+    // context's: rebuild the context at the track's rate and retry once.
+    let session: MicSession;
+    try {
+      session = new MicSession(stream, context, opts.fftSize ?? 2048, opts.chunkSize ?? 512);
+    } catch {
+      await context.close();
+      const rate = stream.getAudioTracks()[0]?.getSettings().sampleRate;
+      try {
+        const ctx2 = new AudioContext(rate ? { latencyHint: "interactive", sampleRate: rate } : { latencyHint: "interactive" });
+        if (ctx2.state === "suspended") await ctx2.resume().catch(() => {});
+        await ctx2.audioWorklet.addModule(CAPTURE_WORKLET_URL);
+        session = new MicSession(stream, ctx2, opts.fftSize ?? 2048, opts.chunkSize ?? 512);
+      } catch {
+        stream.getTracks().forEach((t) => t.stop());
+        throw new MicPermissionError("Your microphone couldn't be connected to the audio engine in this browser. Try Chrome or Edge, or a different microphone.", "unknown");
+      }
+    }
+    session.watchSuspended();
+    return session;
+  }
+
+  /** If the browser still holds audio suspended, resume on the next tap anywhere. */
+  private watchSuspended(): void {
+    const context = this.context;
     if (context.state === "suspended") {
       const wake = () => {
         void context.resume();
@@ -115,7 +139,6 @@ export class MicSession {
       };
       window.addEventListener("pointerdown", wake);
     }
-    return new MicSession(stream, context, opts.fftSize ?? 2048, opts.chunkSize ?? 512);
   }
 
   /** True while the browser is holding audio processing (needs a tap to resume). */

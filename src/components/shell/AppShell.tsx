@@ -2,8 +2,10 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { Settings2, UserRound } from "lucide-react";
-import { NAV, isActive } from "./nav";
+import { CircleHelp, CircleUser, Settings2, UserRound } from "lucide-react";
+import { NAV, HELP_NAV, isActive } from "./nav";
+import { AccountCard } from "./AccountCard";
+import { CloudSync } from "@/components/account/CloudSync";
 import { Wordmark } from "./Wordmark";
 import { LiveCaptureBar } from "./LiveCaptureBar";
 import { useProfile } from "@/hooks/useStore";
@@ -41,12 +43,28 @@ export function AppShell({ children }: { children: ReactNode }) {
             );
           })}
         </nav>
-        <div className="mt-auto rounded-xl border border-ink-700 p-3 text-xs leading-relaxed text-paper-mute">
-          <p className="mb-1 font-medium text-paper-dim">{profile?.displayName ? `Local profile · ${profile.displayName}` : "Local mode"}</p>
-          Your data stays in this browser. No account required.
-        </div>
+        <p className="mb-1.5 mt-8 px-3 text-[11px] uppercase tracking-[0.16em] text-paper-faint">Help</p>
+        <nav aria-label="Help" className="flex flex-col gap-0.5">
+          {HELP_NAV.map((item) => {
+            const active = isActive(pathname, item.href);
+            const Icon = item.icon;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={active ? "page" : undefined}
+                className={cx("flex h-9 items-center gap-3 rounded-lg px-3 text-[13px] transition-colors", active ? "bg-ink-800 text-paper" : "text-paper-mute hover:bg-ink-850 hover:text-paper")}
+              >
+                <Icon size={15} strokeWidth={1.6} className={active ? "text-brass" : ""} />
+                {item.label}
+              </Link>
+            );
+          })}
+        </nav>
+        <AccountCard name={profile?.displayName} />
       </aside>
 
+      <CloudSync />
       <div className="flex min-w-0 flex-1 flex-col">
         <LiveCaptureBar />
         {/* Mobile top bar */}
@@ -54,7 +72,13 @@ export function AppShell({ children }: { children: ReactNode }) {
           <Link href="/" aria-label="VocalIQ home">
             <Wordmark />
           </Link>
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-0.5">
+            <Link href="/guide" aria-label="How to use VocalIQ" className={cx("rounded-full p-2", isActive(pathname, "/guide") ? "text-brass" : "text-paper-mute")}>
+              <CircleHelp size={19} strokeWidth={1.6} />
+            </Link>
+            <Link href="/account" aria-label="Account" className={cx("rounded-full p-2", isActive(pathname, "/account") ? "text-brass" : "text-paper-mute")}>
+              <CircleUser size={19} strokeWidth={1.6} />
+            </Link>
             <Link href="/voice" aria-label="My Voice" className={cx("rounded-full p-2", isActive(pathname, "/voice") ? "text-brass" : "text-paper-mute")}>
               <UserRound size={19} strokeWidth={1.6} />
             </Link>

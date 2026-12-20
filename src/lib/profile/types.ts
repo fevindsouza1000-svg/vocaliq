@@ -44,6 +44,8 @@ export interface UserProfile {
   notation: Notation;
   /** Explicit opt-in to send summarised measurements (never audio/video) to the AI coach. */
   aiCoachConsent?: boolean;
+  /** Dashboard "how to use" banner dismissed. */
+  guideDismissed?: boolean;
   createdAt: string;
   updatedAt: string;
 }

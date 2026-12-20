@@ -184,7 +184,7 @@ export function SettingsView() {
           <Card>
             <CardTitle>Your data</CardTitle>
             <ul className="mb-5 space-y-2 text-sm leading-relaxed text-paper-dim">
-              <li>· Stored only in this browser (local storage). No account, no server copy.</li>
+              <li>· Stored in this browser. If you sign in (optional), it&apos;s also backed up to your account — see Privacy.</li>
               <li>· Audio and video are analysed live on your device and are not recorded.</li>
               <li>· Future recording &amp; cloud sync will be strictly opt-in.</li>
               <li>· The optional AI coach receives summarised measurements only — never audio, video or your name — and only after you tick the consent box on My Voice.</li>

@@ -22,7 +22,8 @@ const fail = (m) => { console.error("ASSERT FAIL:", m); process.exitCode = 1; };
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   const external = [];
-  page.on("request", (r) => { const u = new URL(r.url()); if (u.hostname !== "localhost") external.push(u.hostname); });
+  const appHost = new URL(BASE).hostname;
+  page.on("request", (r) => { const u = new URL(r.url()); if (u.hostname !== appHost) external.push(u.hostname); });
 
   await page.goto(BASE + "/studio/visual");
   await page.getByRole("button", { name: "Start camera" }).click();

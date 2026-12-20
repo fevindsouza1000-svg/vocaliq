@@ -205,7 +205,7 @@ export default function OnboardingPage() {
                   <Row k="Camera" v={camera ? "Included" : "Microphone only"} onEdit={() => (setDir(-1), setStep(5))} />
                 </dl>
                 <p className="mt-6 text-sm text-paper-mute">
-                  Next, check your microphone and take the vocal assessment. Your personalised routine is built from what we actually measure — not from these answers alone.
+                  Next, read the 2-minute guide on your dashboard, check your microphone, and take the vocal assessment. Your personalised routine is built from what we actually measure — not from these answers alone.
                 </p>
               </Step>
             )}

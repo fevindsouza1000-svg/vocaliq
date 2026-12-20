@@ -25,7 +25,9 @@ VocalIQ is an AI-assisted vocal coaching app for singers of every level and styl
 | Guided assessment, vocal profile with confidence, optional AI coach | ✅ Available |
 | Personalised daily routines with timers, completion and streaks | ✅ Available |
 | Assessment comparison (with not-comparable rules) and weekly/monthly practice charts | ✅ Available |
-| Agility measurement, optional account & cloud sync | 🔜 Planned |
+| How-to guide, device check (pinpoints mic/camera problems) | ✅ Available |
+| Optional account (Supabase) with consented cloud backup and private analytics views | ✅ Available |
+| Agility measurement | 🔜 Planned |
 
 Features that aren't built are labelled in the app. Nothing is simulated.
 
@@ -88,6 +90,31 @@ ANTHROPIC_API_KEY=...
 ```
 
 Without it, the app works fully and the coach panel says it isn't configured. The coach receives only summarised measurements (previewable in the app), never audio, video or names, and only after the user ticks the consent box. Requests are size-limited, schema-validated and rate-limited per client.
+
+## Accounts & analytics (optional)
+
+Accounts use Supabase (project `vocaliq`). Set these public values in Vercel (already done for the live site):
+
+```
+NEXT_PUBLIC_SUPABASE_URL=https://<project>.supabase.co
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+```
+
+They are safe in the browser: row-level security limits every user to their own row in `public.user_data`. Users must tick a consent box to create an account; they can delete their account and data from the Account page. Only measurements are stored — never audio or video.
+
+**Supabase dashboard settings (required for public sign-ups):**
+1. Authentication → URL Configuration → Site URL: `https://vocaliq-taupe.vercel.app`, and add `https://vocaliq-taupe.vercel.app/account` to Redirect URLs.
+2. Supabase's built-in email only reaches your own team members. Either set up custom SMTP (Authentication → Emails → SMTP settings, e.g. Resend) **or** turn off “Confirm email” (Authentication → Sign In / Providers → Email). Password-reset emails also need custom SMTP.
+
+**Analysing the data:** open the SQL editor in Supabase and query the private `analytics` schema (not exposed through the API):
+
+```sql
+select * from analytics.users;            -- one row per account: experience, styles, goals, activity counts, browser/OS
+select * from analytics.assessments;      -- one row per assessment: key metrics, confidence, top focus area
+select * from analytics.daily_activity;   -- active users and practice minutes per day
+select experience, count(*), round(avg(pitch_error_cents)) as avg_pitch_error
+from analytics.assessments where pitch_confidence in ('medium','high') group by 1;
+```
 
 ## Safety
 
