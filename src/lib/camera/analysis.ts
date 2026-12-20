@@ -92,8 +92,14 @@ export function summariseVisual(baseline: PhaseCapture, vowels: Partial<Record<V
   }
   if (oo?.rounding != null) {
     const others = vs.filter((x) => x.vowel !== "OO" && x.rounding != null).map((x) => x.rounding!);
-    if (others.length && oo.rounding - mean(others) < 0.1) obs.push({ area: "articulation", tone: "focus", text: "Lips rounded only slightly for OO. Gently bring the lips forward, as if about to whistle." });
-    else if (others.length) obs.push({ area: "articulation", tone: "good", text: "Lips rounded clearly for OO." });
+    // Two signals of rounding: MediaPipe's funnel/pucker score, and a narrower mouth than on EE.
+    // On real talkers (docs/validation/camera.md) mouth width separated /u/ from /i/ far more
+    // reliably than the blendshape score, so "only slightly" is said only when neither shows it.
+    const blendRounded = others.length > 0 && oo.rounding - mean(others) >= 0.1;
+    const narrower = oo.mouthWidth != null && ee?.mouthWidth != null && oo.mouthWidth < ee.mouthWidth * 0.95;
+    if (blendRounded) obs.push({ area: "articulation", tone: "good", text: "Lips rounded clearly for OO." });
+    else if (narrower) obs.push({ area: "articulation", tone: "good", text: "Your mouth narrowed for OO, a visible sign of lip rounding." });
+    else if (others.length) obs.push({ area: "articulation", tone: "focus", text: "Lips rounded only slightly for OO. Gently bring the lips forward, as if about to whistle." });
   }
   const opens = vs.map((x) => x.mouthOpen).filter((x): x is number => x !== null);
   if (opens.length >= 4 && Math.max(...opens) - Math.min(...opens) < 0.08) obs.push({ area: "articulation", tone: "focus", text: "Mouth shape changed very little between vowels, which can be a visible sign of a held jaw. Try the vowels slowly in a mirror." });

@@ -143,6 +143,18 @@ export const SOURCES: Record<string, Source> = {
     url: "https://www.praat.org",
     finding: "The standard research software for voice and speech analysis. Used as the reference when checking VocalIQ's harmonicity, H1–H2, brightness and vibrato values.",
   },
+  alghamdi2018: {
+    id: "alghamdi2018",
+    cite: "Alghamdi N, Maddock S, Marxer R, Barker J, Brown GJ (2018). A corpus of audio-visual Lombard speech with frontal and profile views. Journal of the Acoustical Society of America 143(6):EL523–EL529. Data: Zenodo, CC BY 4.0.",
+    url: "https://zenodo.org/records/3736465",
+    finding: "Front-view video of 54 talkers reading the same sentences in quiet and in noise, with phone-level timing. VocalIQ's camera measures are tested against it (see “Tested on real singers”).",
+  },
+  garnier2018: {
+    id: "garnier2018",
+    cite: "Garnier M, Ménard L, Alexandre B (2018). Hyper-articulation in Lombard speech: An active communicative strategy to enhance visible speech cues? Journal of the Acoustical Society of America 144(2):1059–1074.",
+    url: "https://doi.org/10.1121/1.5051321",
+    finding: "Speaking in noise changes lip movements, more so when talkers can be seen — though only some talkers use the visual channel actively. Used as an expected effect when testing VocalIQ's mouth-opening measure.",
+  },
   bittner2021: {
     id: "bittner2021",
     cite: "Bittner RM, Pasalo K, Bosch JJ, Meseguer-Brocal G, Rubinstein D (2021). vocadito: A dataset of solo vocals with f0, note, and lyric annotations. Zenodo, CC BY 4.0.",

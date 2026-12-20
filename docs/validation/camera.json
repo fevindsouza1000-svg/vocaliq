@@ -1,0 +1,135 @@
+{
+  "dataset": "Audio-Visual Lombard GRID (Alghamdi et al. 2018, CC BY 4.0)",
+  "videos": 1080,
+  "talkers": 54,
+  "faceTrackedPct": 100.0,
+  "vowelTokens": 3230,
+  "knownShapes": [
+    {
+      "test": "Mouth width: /i/ wider than /u/",
+      "talkers": 54,
+      "inExpectedDirectionPct": 81,
+      "medianDiff": 0.009,
+      "signTestP": 3.4e-06
+    },
+    {
+      "test": "Rounding: /u/ more than /i/",
+      "talkers": 54,
+      "inExpectedDirectionPct": 61,
+      "medianDiff": 0.006,
+      "signTestP": 0.13
+    },
+    {
+      "test": "Opening: open vowels more than /i/",
+      "talkers": 54,
+      "inExpectedDirectionPct": 65,
+      "medianDiff": 0.01,
+      "signTestP": 0.04
+    },
+    {
+      "test": "Opening: open vowels more than /u/",
+      "talkers": 54,
+      "inExpectedDirectionPct": 72,
+      "medianDiff": 0.008,
+      "signTestP": 0.0015
+    },
+    {
+      "test": "Jaw drop: open vowels more than close",
+      "talkers": 54,
+      "inExpectedDirectionPct": 89,
+      "medianDiff": 0.013,
+      "signTestP": 3.3e-09
+    }
+  ],
+  "lombard": [
+    {
+      "measure": "mouthOpen",
+      "talkers": 54,
+      "largerInNoisePct": 89,
+      "medianChangePct": 13.7,
+      "signTestP": 3.3e-09
+    },
+    {
+      "measure": "jaw",
+      "talkers": 54,
+      "largerInNoisePct": 72,
+      "medianChangePct": 0.6,
+      "signTestP": 0.0015
+    },
+    {
+      "measure": "mouthWidth",
+      "talkers": 54,
+      "largerInNoisePct": 48,
+      "medianChangePct": -0.0,
+      "signTestP": 0.89
+    }
+  ],
+  "invariance": {
+    "videos": 216,
+    "framesCompared": 13206,
+    "faceLostAtHalfSizePct": 0.0,
+    "mouthOpen": {
+      "pearson": 0.999,
+      "medianAbsDiff": 0.0008,
+      "medianValue": 0.065
+    },
+    "mouthWidth": {
+      "pearson": 0.999,
+      "medianAbsDiff": 0.0011,
+      "medianValue": 0.545
+    },
+    "jaw": {
+      "pearson": 0.999,
+      "medianAbsDiff": 0.0012,
+      "medianValue": 0.736
+    },
+    "rounding": {
+      "pearson": 0.996,
+      "medianAbsDiff": 0.0012,
+      "medianValue": 0.025
+    }
+  },
+  "dlib": {
+    "videos": 135,
+    "frames": 8345,
+    "mouthOpen": {
+      "pearson": 0.759,
+      "spearman": 0.765
+    },
+    "mouthWidth": {
+      "pearson": 0.811,
+      "spearman": 0.791
+    },
+    "openVsCloseCohenD": {
+      "app": 0.23,
+      "dlib": 0.16,
+      "tokens": 405
+    }
+  },
+  "rules": [
+    {
+      "rule": "AH vs EE opening ratio \u2265 1.25 \u2192 'clear difference'",
+      "talkers": 54,
+      "passPct": 48,
+      "median": 1.21
+    },
+    {
+      "rule": "OO rounding score \u2212 other vowels \u2265 0.10 (previous rule)",
+      "talkers": 54,
+      "passPct": 7,
+      "median": -0.004
+    },
+    {
+      "rule": "\u2026or OO mouth \u2265 5% narrower than EE (current rule)",
+      "talkers": 54,
+      "passPct": 13,
+      "median": "\u2014"
+    },
+    {
+      "rule": "Opening range across vowels \u2265 0.08 \u2192 no 'held jaw' flag",
+      "talkers": 54,
+      "passPct": 0,
+      "median": 0.02
+    }
+  ]
+}

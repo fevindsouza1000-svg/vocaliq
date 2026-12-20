@@ -157,6 +157,16 @@ describe("summariseVisual", () => {
     expect(text).toMatch(/shoulders rose/);
     expect(s.confidence).toBe("medium"); // 4 of 5 vowels
   });
+  it("accepts a narrower mouth as rounding when the blendshape score stays low", () => {
+    const s = summariseVisual(baseline, {
+      AH: cap(30, () => ff({ mouthOpen: 0.5 })),
+      EE: cap(30, () => ff({ mouthOpen: 0.2, mouthWidth: 1.2 })),
+      OO: cap(30, () => ff({ mouthOpen: 0.15, mouthWidth: 0.9, rounding: 0.12 })),
+    });
+    const text = s.observations.map((o) => o.text).join(" ");
+    expect(text).not.toMatch(/rounded only slightly/);
+    expect(text).toMatch(/narrowed for OO/);
+  });
   it("is honest about poor tracking", () => {
     const poor: PhaseCapture = { attempted: 100, face: Array.from({ length: 20 }, () => ff()), pose: [], mouth: [] };
     expect(summariseVisual(baseline, { AH: poor, EE: poor, OO: poor }).confidence).toBe("insufficient");

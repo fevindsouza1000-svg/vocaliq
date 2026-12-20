@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import vocadito from "../../../../docs/validation/vocadito.json";
 import vocalset from "../../../../docs/validation/vocalset.json";
+import camera from "../../../../docs/validation/camera.json";
 import { PageHeader, Card, Pill } from "@/components/ui/primitives";
 import { SOURCES, LEVEL_LABEL, type EvidenceLevel } from "@/lib/evidence/sources";
 
@@ -66,9 +67,9 @@ const MEASURES: { name: string; how: string; evidence: string; level: EvidenceLe
   {
     name: "Mouth, jaw and head (camera)",
     how: "A 3D face mesh tracked in real time; mouth opening and width are measured relative to the distance between your eyes.",
-    evidence: "The face-tracking model is validated against manual annotation. Interpreting jaw movement or shoulder rise as signs of tension follows voice-teaching practice, not controlled research.",
+    evidence: "The face-tracking model is validated against manual annotation. On real video of 54 talkers, VocalIQ's mouth width, opening and jaw measures changed between vowels as phonetics predicts and were unaffected by distance from the camera. Interpreting jaw movement or shoulder rise as signs of tension follows voice-teaching practice, not controlled research.",
     level: "practice",
-    refs: ["kartynnik2019"],
+    refs: ["kartynnik2019", "alghamdi2018", "garnier2018"],
   },
 ];
 
@@ -78,6 +79,7 @@ const NOT_PROVEN = [
   "The comfortable-range estimate uses our own criteria (accurate within 30 cents, steady, sustained), not a published standard.",
   "Routine priorities and how time is split between exercises follow voice-teaching practice; no study has tested this exact plan.",
   "Visible-tongue readings are experimental colour estimates and have not been validated.",
+  "Camera feedback thresholds for sung vowels (how much wider AH should open than EE, how much OO should round) are teaching-based choices: the camera test used speech, which moves the mouth far less than singing. Head-movement, shoulder and tension readings were not covered by that test.",
 ];
 
 type PitchRow = { condition: string; config: string; rawPitchAccuracy: number; shownPitchCorrect: number; medianErrCents: number; voicingFalseAlarm: number };
@@ -158,6 +160,50 @@ function ToneValidationCard() {
   );
 }
 
+type ShapeTest = { test: string; talkers: number; inExpectedDirectionPct: number };
+
+/** Results of validation/camera (the app's MediaPipe code on real talkers' video). */
+function CameraValidationCard() {
+  const c = camera as unknown as {
+    videos: number; talkers: number; faceTrackedPct: number; vowelTokens: number;
+    knownShapes: ShapeTest[]; lombard: { measure: string; largerInNoisePct: number; medianChangePct: number }[];
+    invariance: { faceLostAtHalfSizePct: number; mouthOpen: { pearson: number }; mouthWidth: { pearson: number } };
+    dlib: { mouthOpen: { pearson: number }; mouthWidth: { pearson: number } };
+  };
+  const t = (prefix: string) => c.knownShapes.find((x) => x.test.startsWith(prefix))!;
+  const lomb = c.lombard.find((x) => x.measure === "mouthOpen")!;
+  const items: [string, string, string][] = [
+    ["Face tracked", `${Math.round(c.faceTrackedPct)}%`, `of frames in ${c.videos.toLocaleString("en-GB")} videos of ${c.talkers} talkers`],
+    ["Lip spreading vs rounding", `${t("Mouth width").inExpectedDirectionPct}%`, "of talkers: mouth measured wider on “ee” than “oo”"],
+    ["Jaw drop", `${t("Jaw drop").inExpectedDirectionPct}%`, "of talkers: more jaw drop on open vowels (“ah”) than close ones"],
+    ["Opening in noise", `${lomb.largerInNoisePct}%`, `of talkers opened wider when speaking in noise (median +${Math.round(lomb.medianChangePct)}%), as published studies predict`],
+    ["Distance from camera", `r = ${Math.min(c.invariance.mouthOpen.pearson, c.invariance.mouthWidth.pearson).toFixed(3)}`, `same frames at half size; face lost in ${c.invariance.faceLostAtHalfSizePct}% of them`],
+    ["Rounding score", `${t("Rounding").inExpectedDirectionPct}%`, "of talkers: MediaPipe’s rounding score was not reliable on its own, so OO feedback now also uses mouth width"],
+  ];
+  return (
+    <Card className="mb-10" id="validation-camera">
+      <h2 className="mb-1 font-display text-2xl">Camera measures, tested on real faces</h2>
+      <p className="mb-4 text-sm text-paper-dim">
+        VocalIQ&apos;s own face-tracking code was run on every frame of front-view videos of {c.talkers} people reading the same sentences in quiet and in noise, with each vowel timed{" "}
+        <a href="#alghamdi2018" className="text-xs text-brass hover:underline">[Alghamdi]</a>. Effects of noise on lip movement are from{" "}
+        <a href="#garnier2018" className="text-xs text-brass hover:underline">[Garnier]</a>.
+      </p>
+      <dl className="grid gap-3 sm:grid-cols-2">
+        {items.map(([k, val, sub]) => (
+          <div key={k} className="rounded-xl border border-ink-700 p-3">
+            <dt className="text-xs uppercase tracking-[0.14em] text-paper-mute">{k}</dt>
+            <dd className="mt-1 font-mono text-2xl text-paper tabular">{val}</dd>
+            <dd className="mt-1 text-xs text-paper-dim">{sub}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="mt-4 text-xs text-paper-mute">
+        Limits: speech, not singing, so vowel differences are smaller than in the exercise and the feedback thresholds are not tested; even studio lighting and a head-mounted camera, so head movement, shoulders and tension readings are not covered; the experimental tongue reading is not validated. Agreement with a second face tracker (dlib) was moderate (r ≈ {c.dlib.mouthOpen.pearson.toFixed(2)}–{c.dlib.mouthWidth.pearson.toFixed(2)}). Details: docs/validation/camera.md.
+      </p>
+    </Card>
+  );
+}
+
 export default function SciencePage() {
   return (
     <div>
@@ -203,6 +249,7 @@ export default function SciencePage() {
 
       <ValidationCard />
       <ToneValidationCard />
+      <CameraValidationCard />
 
       <Card className="mb-10">
         <h2 className="mb-3 font-display text-2xl">What isn&apos;t proven yet</h2>
