@@ -18,7 +18,7 @@ AI-powered personal vocal coach. Browser-based assessment (microphone + optional
 - React 19, TypeScript strict, Tailwind CSS v4 (tokens in `src/app/globals.css` `@theme`), `motion` (Framer Motion) for transitions, `lucide-react` icons.
 - Audio: Web Audio API, AudioWorklet capture (`public/worklets/capture-processor.js`), `pitchy` (McLeod Pitch Method), `fft.js` for tone spectra (custom F0-aware features; Meyda deliberately not used).
 - Camera (Phase 3): MediaPipe Tasks Vision (Face/Pose Landmarker), lazy-loaded.
-- Persistence: local-first `localStorage` (`src/lib/storage/local-store.ts`); Supabase planned (`supabase/schema.sql`, not applied).
+- Persistence: local-first `localStorage` (`src/lib/storage/local-store.ts`); optional Supabase accounts with consented sync (`src/lib/cloud/`, applied migrations in `supabase/migrations/`: one RLS-protected `user_data` row per user plus private `analytics` views, including `result_agreement` from singers' "did this match?" feedback).
 - Tests: Vitest (`npm test`) for pure modules.
 
 ## Layout
@@ -81,9 +81,14 @@ npm run dev        # http://localhost:3000
 npm test           # vitest (pure audio modules)
 npm run lint
 npm run build
+VOCADITO_DIR=/path/to/vocadito npm run validate   # real-singer validation → docs/validation/
 ```
 
 E2E (Playwright, against a running build): `python3 scripts/make-test-voice.py`, then `BASE_URL=http://localhost:3000 node scripts/e2e-<smoke|exercises|assessment|camera|conditions|qa|account|patterns>.cjs` (patterns needs `python3 scripts/make-test-pattern.py`; realworld needs `QUIET_WAV`) — see docs/QA.md for what each covers and how test media are made. They launch Chromium with `--use-fake-device-for-media-stream --use-fake-ui-for-media-stream --use-file-for-fake-audio-capture=test-results/voice220.wav` (A3 with 5.5 Hz ±15¢ vibrato) so the real worklet pipeline is exercised, and assert on measured output. Use exact button names in selectors: the global live bar has a “Stop all” button.
+
+## Validation on real voices
+
+`validation/vocadito.validation.ts` runs the real pitch tracker, note segmentation and song intonation code on the vocadito dataset (40 real singers, hand annotations; download `vocadito.zip` from https://zenodo.org/records/5578807) and rewrites `docs/validation/vocadito.{md,json}`; the /science page reads the JSON. Re-run it after changing anything in `lib/audio/pitch.ts`, `lib/analysis/{segments,song,sequence}.ts`, and don't change a threshold without checking the effect there. In-app, saved results carry the singer's "did this match?" verdict (`result.feedback`), aggregated in the private `analytics.result_agreement` view.
 
 ## Status / next steps
 

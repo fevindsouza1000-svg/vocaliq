@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import vocadito from "../../../../docs/validation/vocadito.json";
 import { PageHeader, Card, Pill } from "@/components/ui/primitives";
 import { SOURCES, LEVEL_LABEL, type EvidenceLevel } from "@/lib/evidence/sources";
 
@@ -78,6 +79,45 @@ const NOT_PROVEN = [
   "Visible-tongue readings are experimental colour estimates and have not been validated.",
 ];
 
+type PitchRow = { condition: string; config: string; rawPitchAccuracy: number; shownPitchCorrect: number; medianErrCents: number; voicingFalseAlarm: number };
+type NoteRow = { onsetTolMs: number; appPrecision: number; appRecall: number; appF: number; annotator2F: number };
+
+/** Results of validation/vocadito.validation.ts (real singers, expert annotations). */
+function ValidationCard() {
+  const v = vocadito as unknown as { tracks: number; singers: number; pitch: PitchRow[]; notes: NoteRow[]; intonation: { medianAbsDiffCents: number; pearsonR: number; tracksScored: number } };
+  const app = (c: string) => v.pitch.find((r) => r.condition === c && r.config.startsWith("app default"))!;
+  const clean = app("clean"), quiet = app("quiet-40dBFS-peak"), noisy = app("noise-10dB");
+  const notes = v.notes.find((n) => n.onsetTolMs === 100)!;
+  return (
+    <Card className="mb-10" id="validation">
+      <h2 className="mb-1 font-display text-2xl">Tested on real singers</h2>
+      <p className="mb-4 text-sm text-paper-dim">
+        VocalIQ&apos;s own analysis code was run on {v.tracks} recordings by {v.singers} real singers whose pitch and notes were annotated by hand{" "}
+        <a href="#bittner2021" className="text-xs text-brass hover:underline">[Bittner]</a>.
+      </p>
+      <dl className="grid gap-3 sm:grid-cols-2">
+        {[
+          ["Pitch shown correctly", `${Math.round(clean.shownPitchCorrect)}%`, `within half a semitone of the annotation; median error ${clean.medianErrCents}¢`],
+          ["Singing detected (clean)", `${Math.round(clean.rawPitchAccuracy)}%`, "of annotated singing frames, with the correct pitch"],
+          ["Quiet microphone", `${Math.round(quiet.rawPitchAccuracy)}%`, "detected at −40 dBFS peak (simulated) — move closer if results look sparse"],
+          ["Noisy room", `${Math.round(noisy.rawPitchAccuracy)}%`, `detected with noise only 10 dB below the voice (simulated); pitch still ${Math.round(noisy.shownPitchCorrect)}% correct when shown`],
+          ["Notes found", `${Math.round(notes.appF)}%`, `F-measure vs. an expert; two experts agree on ${Math.round(notes.annotator2F)}%`],
+          ["Song intonation score", `r = ${v.intonation.pearsonR}`, `against the hand-corrected pitch; typical difference ${v.intonation.medianAbsDiffCents}¢`],
+        ].map(([k, val, sub]) => (
+          <div key={k} className="rounded-xl border border-ink-700 p-3">
+            <dt className="text-xs uppercase tracking-[0.14em] text-paper-mute">{k}</dt>
+            <dd className="mt-1 font-mono text-2xl text-paper tabular">{val}</dd>
+            <dd className="mt-1 text-xs text-paper-dim">{sub}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="mt-4 text-xs text-paper-mute">
+        Limits: studio recordings of songs, mostly amateur voices; no Hindustani material; tone, vibrato, breath and camera measures are not covered by this test. Full tables and method are in the project&apos;s docs/validation/vocadito.md.
+      </p>
+    </Card>
+  );
+}
+
 export default function SciencePage() {
   return (
     <div>
@@ -120,6 +160,8 @@ export default function SciencePage() {
           </Card>
         ))}
       </div>
+
+      <ValidationCard />
 
       <Card className="mb-10">
         <h2 className="mb-3 font-display text-2xl">What isn&apos;t proven yet</h2>

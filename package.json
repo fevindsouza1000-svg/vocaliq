@@ -9,7 +9,8 @@
     "lint": "eslint",
     "test": "vitest run",
     "predev": "node scripts/fetch-mediapipe.mjs",
-    "prebuild": "node scripts/fetch-mediapipe.mjs"
+    "prebuild": "node scripts/fetch-mediapipe.mjs",
+    "validate": "vitest run --config vitest.validation.config.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.23.0",

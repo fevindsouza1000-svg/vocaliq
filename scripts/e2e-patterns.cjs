@@ -45,6 +45,12 @@ const proxy = process.env.HTTPS_PROXY ? { server: process.env.HTTPS_PROXY, bypas
   await page.screenshot({ path: OUT + "/60-pattern-result.png", fullPage: true });
   await page.click('button:has-text("Save result")');
   await page.waitForSelector("text=Saved to your history");
+  // Real-world validation: the singer's verdict is stored with the saved result.
+  await page.getByRole("button", { name: "No, something was off" }).or(page.getByText("Not quite")).first().click();
+  await page.getByRole("button", { name: "Missed notes I sang" }).click();
+  await page.waitForSelector("text=You said: Missed notes I sang");
+  const fb = await page.evaluate(() => JSON.parse(localStorage.getItem("vocaliq:v1:results")).slice(-1)[0].feedback);
+  if (!fb || fb.verdict !== "off" || fb.reason !== "missed-notes") fail("feedback not stored: " + JSON.stringify(fb));
   if (errors.length) fail("console errors: " + errors.join(" / "));
   await browser.close();
   console.log(process.exitCode ? "FAILED" : "OK patterns");

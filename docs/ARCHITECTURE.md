@@ -122,7 +122,7 @@ Done in Phase 2: worklet capture, take recording/playback, pitch matching, susta
 1. Record a corpus of real voices and faces (voice types, styles, skin tones, laptop/USB/Bluetooth mics, quiet vs noisy rooms) and tune thresholds in `confidence.ts`, `interpret.ts`, `profile.ts`, `compare.ts` and the camera summary against hand labels; repeat-test the same singers to set true smallest-meaningful-change values.
 2. Real-device testing: Safari/iOS, Firefox, Android.
 3. ~~Agility measurement~~ — done: `lib/analysis/sequence.ts` segments held notes and aligns them to the played pattern (Needleman–Wunsch, octave-tolerant); a note is a hit within ±50¢. Used by `/studio/patterns` and the assessment's five-note-run step.
-4. Optional account and Supabase sync (schema in `supabase/schema.sql`), opt-in recording storage.
+4. ~~Optional account and Supabase sync~~ — done (`supabase/migrations/`). Opt-in recording storage is not built.
 5. Register-transition research (timbre/pitch discontinuities at consistent pitches).
 
 ## 8a. Phase 2 measurement definitions & known biases
@@ -157,4 +157,4 @@ Done in Phase 2: worklet capture, take recording/playback, pitch matching, susta
 
 ## 9. Data model (planned cloud schema)
 
-See `supabase/schema.sql`. Tables: `profiles`, `assessments` (equipment context + summary JSON), `exercise_results` (metrics + confidence), `routines`, `practice_sessions`, `recordings` (opt-in, private bucket). All with RLS `auth.uid() = user_id`.
+See `supabase/migrations/`. One table, `public.user_data` (one row per consenting user: profile, assessments, results, practice as JSON; RLS `auth.uid() = user_id`; size limits), a `delete_my_account()` function, and views in the private `analytics` schema (`users`, `assessments`, `daily_activity`, `result_feedback`, `result_agreement`). No audio or video is ever stored.

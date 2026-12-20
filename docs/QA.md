@@ -57,3 +57,7 @@ _Last run: 2026-12-19, production build, headless Chromium (Playwright) with fak
 
 `python3 scripts/make-test-pattern.py` writes `test-results/pattern-g3.wav` (the five-note scale from G3, 0.6 s per note, looped). The test opens `/studio/patterns?p=five-note-scale`, checks the default start note (G3), lets the reference play, sings it back through the fake mic and asserts ≥7/9 notes hit, then saves. Last run: 9/9, 0¢ mean error. The assessment suite also runs the new agility step (a held A3 hits 1/9 of the run, as expected).
 
+## Real-singer validation (`npm run validate`)
+
+Needs the vocadito dataset (CC BY 4.0, https://zenodo.org/records/5578807) unzipped and `VOCADITO_DIR` pointing at it. Results and limitations: `docs/validation/vocadito.md`. Run 2026-12-20: pitch shown correctly 94% of the time (median error 2.6¢); song intonation score r = 0.89 against hand-corrected pitch. Two changes were made from this data: the silence gate went from −50 to −60 dBFS (and now adapts to the measured room), raising detection of a quiet −40 dBFS-peak voice from 7% to 64%; the minimum note length for pattern scoring went from 120 to 80 ms (note F-measure 66% → 73.5%; two human experts agree on 78%).
+

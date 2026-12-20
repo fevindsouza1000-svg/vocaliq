@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { PitchTracker, medianFreq } from "../pitch";
+import { PitchTracker, gateForNoiseFloor, medianFreq } from "../pitch";
 import { nearestNote } from "../notes";
 
 const SR = 48000;
@@ -64,5 +64,22 @@ describe("PitchTracker — real-microphone conditions", () => {
   });
   it("still rejects quiet broadband noise", () => {
     expect(tracker.analyse(voiced(1, { amp: 0, noise: 0.01 }), SR, 0).freq).toBeNull();
+  });
+});
+
+describe("gateForNoiseFloor", () => {
+  it("sits 6 dB above the measured room, within -66…-50 dBFS", () => {
+    expect(20 * Math.log10(gateForNoiseFloor(-60))).toBeCloseTo(-54, 5);
+    expect(gateForNoiseFloor(-90)).toBe(0.0005);
+    expect(gateForNoiseFloor(-30)).toBe(0.003);
+    expect(gateForNoiseFloor(null)).toBe(0.001);
+  });
+  it("keeps a steady room hum from being shown as a sung note", () => {
+    // 100 Hz hum with harmonics at about -55 dBFS RMS: tonal, so clarity alone would pass it.
+    const hum = new Float32Array(N);
+    for (let i = 0; i < N; i++) hum[i] = 0.0025 * (Math.sin((2 * Math.PI * 100 * i) / SR) + 0.5 * Math.sin((2 * Math.PI * 200 * i) / SR));
+    const rmsDb = 20 * Math.log10(Math.sqrt(hum.reduce((a, v) => a + v * v, 0) / N));
+    expect(new PitchTracker(N, { minRms: 0.0005 }).analyse(hum, SR, 0).freq).not.toBeNull();
+    expect(new PitchTracker(N, { minRms: gateForNoiseFloor(rmsDb) }).analyse(hum, SR, 0).freq).toBeNull();
   });
 });

@@ -82,6 +82,11 @@ export class AnalysisEngine {
     this.listeners.forEach((l) => l(snap));
   }
 
+  /** Linear RMS below which frames count as silence (from the room check). */
+  get gate(): number {
+    return this.tracker.minRms;
+  }
+
   get latest(): EngineSnapshot | null {
     return this.last;
   }

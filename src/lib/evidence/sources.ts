@@ -131,6 +131,12 @@ export const SOURCES: Record<string, Source> = {
     url: "https://arxiv.org/abs/1907.06724",
     finding: "A 3D face mesh inferred from a single camera in real time, with accuracy comparable to manual annotation — the basis of VocalIQ's mouth and jaw tracking.",
   },
+  bittner2021: {
+    id: "bittner2021",
+    cite: "Bittner RM, Pasalo K, Bosch JJ, Meseguer-Brocal G, Rubinstein D (2021). vocadito: A dataset of solo vocals with f0, note, and lyric annotations. Zenodo, CC BY 4.0.",
+    url: "https://zenodo.org/records/5578807",
+    finding: "40 solo a-cappella recordings by 29 singers in seven languages, with corrected pitch tracks and two independent note annotations. VocalIQ's pitch, note and intonation code is tested against it (see “Tested on real singers”).",
+  },
 };
 
 export interface Evidence {

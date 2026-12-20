@@ -20,8 +20,26 @@ export interface RecordingConditions {
   clippingRatio: number;
 }
 
+/** The singer's own judgement of a saved result — real-world validation data. */
+export interface ResultFeedback {
+  verdict: "right" | "off";
+  reason?: FeedbackReason;
+  at: string;
+}
+export type FeedbackReason = "wrong-note" | "missed-notes" | "not-heard" | "heard-noise" | "score-too-harsh" | "score-too-kind" | "other";
+export const FEEDBACK_REASONS: { id: FeedbackReason; label: string }[] = [
+  { id: "wrong-note", label: "Showed the wrong note" },
+  { id: "missed-notes", label: "Missed notes I sang" },
+  { id: "not-heard", label: "Didn't hear me" },
+  { id: "heard-noise", label: "Picked up noise, not me" },
+  { id: "score-too-harsh", label: "Score too harsh" },
+  { id: "score-too-kind", label: "Score too kind" },
+  { id: "other", label: "Something else" },
+];
+
 interface BaseResult {
   id: string;
+  feedback?: ResultFeedback;
   createdAt: string;
   conditions: RecordingConditions;
   confidence: Confidence;

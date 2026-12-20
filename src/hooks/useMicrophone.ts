@@ -2,6 +2,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { MicSession, MicPermissionError } from "@/lib/audio/mic";
 import { AnalysisEngine, type EngineSnapshot } from "@/lib/audio/engine";
+import { gateForNoiseFloor } from "@/lib/audio/pitch";
+import { KEYS, read } from "@/lib/storage/local-store";
 import { useMediaActivity } from "@/components/media/MediaActivity";
 
 export type CaptureStatus = "idle" | "starting" | "live" | "error";
@@ -34,7 +36,8 @@ export function useMicrophone(owner: string) {
     setError(null);
     try {
       const s = await MicSession.start();
-      const e = new AnalysisEngine(s);
+      // Silence gate adapts to the room measured in the assessment/device check.
+      const e = new AnalysisEngine(s, 10, { minRms: gateForNoiseFloor(read(KEYS.equipment)?.noiseFloorDbfs) });
       e.start();
       const unregister = register("microphone", owner, () => stop());
       cleanupRef.current = () => {

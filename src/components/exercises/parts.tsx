@@ -326,7 +326,7 @@ export function LiveHint({ mic }: { mic: Mic }) {
     let last = 0;
     const unsub = engine.subscribe((s) => {
       const now = performance.now();
-      if (s.frame.rms >= 0.003) quietSince = now;
+      if (s.frame.rms >= engine.gate) quietSince = now;
       if (s.frame.freq !== null) unvoicedSince = now;
       if (now - last < 250) return;
       last = now;

@@ -53,6 +53,11 @@ export function addResult(r: ExerciseResult): void {
   write(KEYS.results, [...cur, r].slice(-MAX_RESULTS));
 }
 
+export function setResultFeedback(id: string, feedback: ExerciseResult["feedback"]): void {
+  const cur = read(KEYS.results) ?? [];
+  write(KEYS.results, cur.map((r) => (r.id === id ? { ...r, feedback } : r)));
+}
+
 export function deleteResult(id: string): void {
   const cur = read(KEYS.results) ?? [];
   write(KEYS.results, cur.filter((r) => r.id !== id));

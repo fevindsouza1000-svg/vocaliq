@@ -34,15 +34,31 @@ export const DEFAULT_PITCH_OPTIONS: Required<PitchTrackerOptions> = {
   // Tuned for real microphones with browser auto-gain OFF: laptop mics often
   // deliver a sung voice at -45 to -30 dBFS, and room reverb lowers clarity.
   minClarity: 0.85,
-  minRms: 0.003, // ≈ -50 dBFS
+  // ≈ -60 dBFS. Validated on real singers (vocadito, docs/validation): at 0.003 a voice
+  // recorded at -40 dBFS peak was detected in 7% of frames; at 0.001, 64%, with no
+  // false notes from broadband room noise (the clarity test rejects it).
+  minRms: 0.001,
   minFreq: 60, // below a bass's low C2 (65 Hz)
   maxFreq: 1600, // above soprano high G6 (1568 Hz)
 };
+
+/**
+ * Silence gate from the measured room noise floor: 6 dB above it, kept between
+ * -66 and -50 dBFS. Tonal noise (hum, fans) can pass the clarity test, so the
+ * gate must sit above the room's own level; without a room check, -60 dBFS.
+ */
+export function gateForNoiseFloor(noiseFloorDbfs: number | null | undefined): number {
+  if (noiseFloorDbfs == null || !Number.isFinite(noiseFloorDbfs)) return DEFAULT_PITCH_OPTIONS.minRms;
+  return Math.min(0.003, Math.max(0.0005, 10 ** ((noiseFloorDbfs + 6) / 20)));
+}
 
 export class PitchTracker {
   private detector: PitchDetector<Float32Array>;
   private opts: Required<PitchTrackerOptions>;
   readonly frameSize: number;
+  get minRms(): number {
+    return this.opts.minRms;
+  }
 
   constructor(frameSize: number, opts: PitchTrackerOptions = {}) {
     this.frameSize = frameSize;
