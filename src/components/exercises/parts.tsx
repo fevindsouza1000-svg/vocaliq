@@ -7,6 +7,7 @@ import type { PitchFrame } from "@/lib/audio/pitch";
 import type { Observation } from "@/lib/exercises/interpret";
 import type { ExerciseInfo } from "@/lib/exercises/catalog";
 import { SAFETY_NOTE } from "@/lib/exercises/catalog";
+import { SOURCES } from "@/lib/evidence/sources";
 import { freqToMidi, midiToName, isBlackKey } from "@/lib/audio/notes";
 import { playSamples } from "@/lib/audio/tone";
 import { Button, Card, Eyebrow, Notice, Pill, cx } from "@/components/ui/primitives";
@@ -168,10 +169,29 @@ export function ObservationList({ items }: { items: Observation[] }) {
           <span>
             <span className="sr-only">{o.tone === "good" ? "Strength: " : o.tone === "focus" ? "Focus area: " : "Note: "}</span>
             {o.text}
+            {o.sources && o.sources.length > 0 && <Cite ids={o.sources} />}
           </span>
         </li>
       ))}
     </ul>
+  );
+}
+
+/** Inline citation links to the Science page. */
+export function Cite({ ids }: { ids: string[] }) {
+  return (
+    <span className="ml-1 whitespace-nowrap align-super text-[10px]">
+      {ids.map((id, i) => {
+        const src = SOURCES[id];
+        if (!src) return null;
+        const label = src.cite.split(/[(.]/)[0].trim().split(",")[0].split(" ")[0];
+        return (
+          <Link key={id} href={`/science#${id}`} title={src.cite} className="mr-1 text-brass hover:underline">
+            [{label}{i < ids.length - 1 ? "" : ""}]
+          </Link>
+        );
+      })}
+    </span>
   );
 }
 

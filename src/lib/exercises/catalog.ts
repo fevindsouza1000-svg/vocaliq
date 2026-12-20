@@ -79,4 +79,4 @@ export const EXERCISES: Record<ExerciseId, ExerciseInfo> = {
 export const EXERCISE_ORDER: ExerciseId[] = ["pitch-match", "sustain", "range"];
 
 export const SAFETY_NOTE =
-  "Never sing through pain. Stop and rest if your voice feels tired, scratchy or strained. If hoarseness or pain lasts more than two weeks, see an ENT or voice clinician.";
+  "Never sing through pain. Stop and rest if your voice feels tired, scratchy or strained. If hoarseness lasts more than four weeks — or sooner if you have pain, trouble breathing or swallowing, or are worried — see an ENT doctor (clinical guideline).";

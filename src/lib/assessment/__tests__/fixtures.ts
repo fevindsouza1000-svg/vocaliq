@@ -36,7 +36,7 @@ export function assessment(o: Partial<AssessmentRecord> = {}): AssessmentRecord 
     id: "a1", startedAt: "2026-12-19T10:00:00Z", completedAt: "2026-12-19T10:20:00Z", a4: 440, saMidi: null, notation: "western",
     micLabel: "USB", noiseFloorDbfs: -66, noiseClass: "quiet",
     speech: { metrics: { medianFreq: 120, medianMidi: 46.8, lowMidi: 44, highMidi: 50, voicedSec: 6 }, confidence: HIGH },
-    vowel: hold(null, { phonationSec: 14, stabilityCents: 5 }),
+    vowel: hold(null, { phonationSec: 16, stabilityCents: 5 }),
     match: match([trial(52, 5), trial(54, 8), trial(56, -6), trial(57, 10), trial(50, 4)], 7),
     range: range(43, 67),
     notes: [hold(49), hold(55), hold(61)],

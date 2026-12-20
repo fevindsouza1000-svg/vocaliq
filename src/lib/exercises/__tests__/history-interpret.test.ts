@@ -84,7 +84,8 @@ describe("interpretTone", () => {
   it("flags breath/noise and pressed patterns cautiously", () => {
     const o = interpretTone({ ...base, hnrDb: 9, h1h2Db: -3 }).map((x) => x.text).join(" ");
     expect(o).toContain("style choice");
-    expect(o).toContain("pressed");
+    expect(o).toContain("firmer");
+    expect(o).toContain("weak predictor");
   });
 });
 
@@ -93,5 +94,25 @@ describe("previousDay", () => {
   it("crosses month and year boundaries", () => {
     expect(previousDay("2026-03-01")).toBe("2026-02-28");
     expect(previousDay("2027-01-01")).toBe("2026-12-31");
+  });
+});
+
+import { SOURCES } from "@/lib/evidence/sources";
+describe("evidence-backed wording", () => {
+  const summary = (meanAbsCents: number) => ({ trials: 5, scored: 5, meanAbsCents, meanSignedCents: 0, tendency: "none" as const, medianSettleSec: 0.2, settledTrials: 5, withinTolPct: 80, octaveTrials: 0 });
+  it("uses research thresholds for pitch accuracy and cites them", () => {
+    const at = (c: number) => interpretMatch(summary(c))[0];
+    expect(at(8).text).toContain("10-cent");
+    expect(at(22).tone).toBe("good");
+    expect(at(40).tone).toBe("ok");
+    expect(at(60).text).toContain("50-cent");
+    for (const c of [8, 22, 40, 60]) expect(at(c).sources!.length).toBeGreaterThan(0);
+  });
+  it("only cites sources that exist in the registry", () => {
+    const all = [
+      ...interpretMatch(summary(60)),
+      ...interpretTone({ brightnessHz: 1200, ringDb: -20, h1h2Db: 12, hnrDb: 9, levelSdDb: 4, framesUsed: 50 }),
+    ];
+    for (const o of all) for (const id of o.sources ?? []) expect(SOURCES[id], id).toBeTruthy();
   });
 });

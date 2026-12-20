@@ -95,3 +95,20 @@ describe("generateRoutine", () => {
     candidates("agility", { user: user({ experience: "beginner" }), vocal: null, date: "2026-12-19" }).forEach((e) => expect(e.levels).toContain("beginner"));
   });
 });
+
+import { exerciseEvidence } from "../evidence";
+import { SOURCES } from "@/lib/evidence/sources";
+describe("exercise evidence", () => {
+  it("labels every exercise and only cites registered sources", () => {
+    for (const e of LIBRARY) {
+      const ev = exerciseEvidence(e.id);
+      expect(ev.note.length, e.id).toBeGreaterThan(20);
+      for (const s of ev.sources) expect(SOURCES[s], `${e.id}:${s}`).toBeTruthy();
+      if (ev.level === "trial" || ev.level === "studies") expect(ev.sources.length, e.id).toBeGreaterThan(0);
+    }
+  });
+  it("marks semi-occluded exercises as trial-backed and the rest honestly", () => {
+    expect(exerciseEvidence("warm-straw").level).toBe("trial");
+    expect(exerciseEvidence("hi-gamak").level).toBe("practice");
+  });
+});

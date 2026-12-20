@@ -15,7 +15,7 @@ Ground every statement in the data you were given:
 - Discuss only the listed focus areas as priorities, in the given order. Strengths come only from the listed strengths.
 - Where a measurement's confidence is "low" or "insufficient", or steps were skipped, or the room was noisy, say plainly that the conclusion is uncertain.
 - Never diagnose medical or vocal-health conditions and never assign a voice type (such as tenor or soprano). These measurements are acoustic indicators only.
-- If the data suggests pain, strain or fatigue could be involved, recommend rest and, if symptoms persist beyond two weeks, a voice clinician.
+- If the data suggests pain, strain or fatigue could be involved, recommend rest and, if hoarseness persists beyond four weeks (or sooner with pain or other worrying signs), an ENT doctor, per the AAO-HNS guideline.
 
 Adapt to the singer: match vocabulary to their experience level; for the Hindustani pathway use terms such as Sa, swara, riyaz and alankar where natural. Use British English. Keep each field concise — the singer reads this between exercises.`;
 

@@ -4,6 +4,9 @@ import Link from "next/link";
 import { Check, ChevronDown, Coffee, ExternalLink, HeartPulse, ListChecks } from "lucide-react";
 import { logPractice, unlogPractice } from "@/hooks/useStore";
 import { findExercise } from "@/lib/routine/library";
+import { exerciseEvidence } from "@/lib/routine/evidence";
+import { LEVEL_LABEL } from "@/lib/evidence/sources";
+import { Cite } from "@/components/exercises/parts";
 import { REST_ID, type RoutineItem } from "@/lib/routine/generate";
 import { practiceStreak } from "@/lib/exercises/history";
 import { SAFETY_NOTE } from "@/lib/exercises/catalog";
@@ -88,7 +91,7 @@ export function RoutineView() {
         <input type="checkbox" checked={gentle} onChange={(e) => setGentle(e.target.checked)} className="mt-1 accent-[#d4a35a]" />
         <span className="text-sm">
           <span className="text-paper">My voice feels tired today</span>
-          <span className="mt-0.5 block text-paper-mute">Switches to a shorter, gentle-only routine. If hoarseness or pain lasts more than two weeks, see an ENT or voice clinician rather than practising through it.</span>
+          <span className="mt-0.5 block text-paper-mute">Switches to a shorter, gentle-only routine. If hoarseness lasts more than four weeks, or comes with pain or trouble breathing or swallowing, see an ENT doctor rather than practising through it.</span>
         </span>
       </label>
 
@@ -160,6 +163,7 @@ function RoutineCard({ n, item, done, open, onToggle, today }: { n: number; item
                 <Field t="Avoid">
                   <ul>{ex.avoid.map((h) => <li key={h}>· {h}</li>)}</ul>
                 </Field>
+                <EvidenceNote id={ex.id} />
                 {ex.tool && (
                   <Link href={ex.tool.href} className="inline-flex items-center gap-1.5 text-brass hover:underline">
                     {ex.tool.label} <ExternalLink size={13} />
@@ -186,6 +190,21 @@ function Field({ t, children }: { t: string; children: React.ReactNode }) {
     <div>
       <p className="mb-1 text-[11px] uppercase tracking-[0.16em] text-paper-mute">{t}</p>
       {children}
+    </div>
+  );
+}
+
+function EvidenceNote({ id }: { id: string }) {
+  const e = exerciseEvidence(id);
+  const tone = e.level === "trial" || e.level === "guideline" || e.level === "studies" ? "tune" : e.level === "limited" ? "warn" : "neutral";
+  return (
+    <div>
+      <p className="mb-1 text-[11px] uppercase tracking-[0.16em] text-paper-mute">Evidence</p>
+      <Pill tone={tone}>{LEVEL_LABEL[e.level].label}</Pill>
+      <p className="mt-1.5 text-xs leading-relaxed text-paper-mute">
+        {e.note}
+        {e.sources.length > 0 && <Cite ids={e.sources} />}
+      </p>
     </div>
   );
 }

@@ -147,8 +147,10 @@ export function buildProfile(a: AssessmentRecord, goals: Goal[] = []): VocalProf
     const c = a.match.confidence.level;
     pitchAccuracy = { value: { meanAbsCents: s.meanAbsCents, tendency: s.tendency, withinTolPct: s.withinTolPct }, confidence: c, evidence: `${s.scored} matched notes; average error after settling.` };
     const tend = s.tendency !== "none" ? ` You tended to sing ${s.tendency}.` : "";
-    if (s.meanAbsCents > 35) addFocus("pitch-accuracy", 0.9, `Pitch matching averaged ${s.meanAbsCents.toFixed(0)}¢ from the target.${tend}`, c);
-    else if (s.meanAbsCents > 20) addFocus("pitch-accuracy", 0.6, `Pitch matching averaged ${s.meanAbsCents.toFixed(0)}¢ from the target — close, with room to refine.${tend}`, c);
+    // Thresholds: >50¢ mean error = research criterion for inaccurate singing (Demorest & Pfordresher 2015);
+    // ~20–40¢ = lay listeners' tolerance (Larrouy-Maestri et al.).
+    if (s.meanAbsCents > 50) addFocus("pitch-accuracy", 0.9, `Pitch matching averaged ${s.meanAbsCents.toFixed(0)}¢ from the target.${tend}`, c);
+    else if (s.meanAbsCents > 25) addFocus("pitch-accuracy", 0.6, `Pitch matching averaged ${s.meanAbsCents.toFixed(0)}¢ from the target — close, with room to refine.${tend}`, c);
     else if (s.meanAbsCents <= 15) addStrength("pitch-accuracy", `Accurate pitch matching (${s.meanAbsCents.toFixed(0)}¢ average error).`, c);
     else if (s.tendency !== "none") addFocus("pitch-accuracy", 0.35, `Accurate overall, but you tended to sing ${s.tendency}.`, c);
   }
@@ -190,9 +192,10 @@ export function buildProfile(a: AssessmentRecord, goals: Goal[] = []): VocalProf
     const sd = a.vowel.tone?.levelSdDb ?? null;
     const c = a.vowel.confidence.level;
     breath = { value: { phonationSec: p, levelSdDb: sd }, confidence: c, evidence: "Indicators only: how long and how evenly you held a comfortable note. Breath support itself can't be measured from audio." };
-    if (p < 6) addFocus("breath", 0.7, `Your comfortable hold lasted ${p.toFixed(1)} s.`, c);
-    else if (p < 10) addFocus("breath", 0.4, `Your comfortable hold lasted ${p.toFixed(1)} s.`, c);
-    else if (p >= 12) addStrength("breath", `Long, comfortable hold (${p.toFixed(1)} s).`, c);
+    // Context: healthy adults typically reach ~15–20 s at maximum (Goy et al. 2013); comfortable holds are shorter.
+    if (p < 8) addFocus("breath", 0.6, `Your comfortable hold lasted ${p.toFixed(1)} s (healthy adults typically reach 15–20 s at maximum).`, c);
+    else if (p < 12) addFocus("breath", 0.35, `Your comfortable hold lasted ${p.toFixed(1)} s.`, c);
+    else if (p >= 15) addStrength("breath", `Long, comfortable hold (${p.toFixed(1)} s) — in the typical healthy-adult range.`, c);
     if (sd !== null && sd > 3) addFocus("breath", 0.35, `Loudness varied by ±${sd.toFixed(1)} dB through the hold.`, c);
   }
 

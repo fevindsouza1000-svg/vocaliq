@@ -95,6 +95,9 @@ export default function GuidePage() {
           <li>· Headphones stop reference notes and the drone being heard as your voice.</li>
           <li>· Keep the phone or laptop at the same distance each time.</li>
           <li>· Sing comfortably. Never push for high or low notes, and stop if anything hurts.</li>
+          <li>
+            · Curious how it works? <Link href="/science" className="text-brass hover:underline">See the science and evidence behind each measurement</Link>.
+          </li>
         </ul>
         <div className="mt-5 flex flex-wrap gap-3">
           <ButtonLink href="/check">Run the device check</ButtonLink>
