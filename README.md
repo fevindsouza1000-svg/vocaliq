@@ -30,6 +30,7 @@ VocalIQ is an AI-assisted vocal coaching app for singers of every level and styl
 | Scales/runs/sargam pattern player + agility measurement | ✅ Available |
 | Validation on real voices and faces (vocadito, VocalSet + Praat, Lombard GRID video; see docs/validation) | ✅ Pitch, notes, intonation, tone, vibrato, mouth/jaw |
 | "Did this match?" feedback on saved results | ✅ Available |
+| Tester feedback form (/feedback; tester guide in a shared doc) | ✅ Available |
 
 Features that aren't built are labelled in the app. Nothing is simulated.
 

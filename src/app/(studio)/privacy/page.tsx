@@ -18,6 +18,9 @@ const SECTIONS: [string, string[]][] = [
     "To improve VocalIQ: we look at combined, anonymised patterns (for example, how accurate pitch matching is on average, which exercises people complete) — never to identify or contact you about your singing.",
     "We don't sell your data or use it for advertising.",
   ]],
+  ["Feedback form", [
+    "If you send feedback, we store your answers, anything you chose to attach (Device check report, your “Did this match?” answers, an email address) and your browser and operating system family. No audio, video or IP address. If you are signed in, it is linked to your account; deleting your account unlinks it.",
+  ]],
   ["Optional AI coach", [
     "If you tick its consent box, a summary of your measurements (no name, no audio or video) is sent to Anthropic's Claude to write coaching text.",
   ]],

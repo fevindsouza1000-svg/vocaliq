@@ -8,7 +8,7 @@ const { chromium } = require("playwright");
 const { AxeBuilder } = require("@axe-core/playwright");
 const fs = require("fs");
 const BASE = process.env.BASE_URL || "http://localhost:3000";
-const PAGES = ["/", "/onboarding", "/assessment", "/assessment/run", "/voice", "/studio", "/studio/match", "/studio/sustain", "/studio/range", "/studio/visual", "/routine", "/progress", "/settings", "/guide", "/check", "/account", "/privacy"];
+const PAGES = ["/", "/onboarding", "/assessment", "/assessment/run", "/voice", "/studio", "/studio/match", "/studio/sustain", "/studio/range", "/studio/visual", "/routine", "/progress", "/settings", "/guide", "/check", "/account", "/privacy", "/feedback", "/science", "/studio/patterns"];
 const fail = (m) => { console.error("ASSERT FAIL:", m); process.exitCode = 1; };
 
 (async () => {

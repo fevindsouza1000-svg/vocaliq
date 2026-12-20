@@ -4,7 +4,9 @@
  * exactly where it breaks, with a copyable report for support.
  */
 import { useRef, useState } from "react";
-import { Camera, Check, Copy, Mic, X, Loader2 } from "lucide-react";
+import { Camera, Check, Copy, Mic, X, Loader2, Send } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { DEVICE_REPORT_KEY } from "@/lib/cloud/feedback";
 import { MicSession } from "@/lib/audio/mic";
 import { PitchTracker } from "@/lib/audio/pitch";
 import { toDbfs } from "@/lib/audio/level";
@@ -24,6 +26,7 @@ interface Row {
 const errText = (e: unknown) => (e instanceof Error ? `${e.name}: ${e.message}` : String(e));
 
 export function DeviceCheck() {
+  const router = useRouter();
   const [rows, setRows] = useState<Row[]>([]);
   const [busy, setBusy] = useState<"mic" | "cam" | null>(null);
   const [copied, setCopied] = useState(false);
@@ -153,17 +156,29 @@ export function DeviceCheck() {
         <Card>
           <CardTitle
             aside={
-              <Button
-                variant="ghost"
-                className="h-9 px-3 text-xs"
-                onClick={async () => {
-                  await navigator.clipboard?.writeText(report()).catch(() => {});
-                  setCopied(true);
-                  setTimeout(() => setCopied(false), 2000);
-                }}
-              >
-                <Copy size={13} /> {copied ? "Copied" : "Copy report"}
-              </Button>
+              <div className="flex flex-wrap gap-1">
+                <Button
+                  variant="ghost"
+                  className="h-9 px-3 text-xs"
+                  onClick={async () => {
+                    await navigator.clipboard?.writeText(report()).catch(() => {});
+                    setCopied(true);
+                    setTimeout(() => setCopied(false), 2000);
+                  }}
+                >
+                  <Copy size={13} /> {copied ? "Copied" : "Copy report"}
+                </Button>
+                <Button
+                  variant="ghost"
+                  className="h-9 px-3 text-xs"
+                  onClick={() => {
+                    sessionStorage.setItem(DEVICE_REPORT_KEY, report());
+                    router.push("/feedback");
+                  }}
+                >
+                  <Send size={13} /> Send with feedback
+                </Button>
+              </div>
             }
           >
             Results

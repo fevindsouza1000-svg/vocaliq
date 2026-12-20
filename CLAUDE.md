@@ -18,7 +18,7 @@ AI-powered personal vocal coach. Browser-based assessment (microphone + optional
 - React 19, TypeScript strict, Tailwind CSS v4 (tokens in `src/app/globals.css` `@theme`), `motion` (Framer Motion) for transitions, `lucide-react` icons.
 - Audio: Web Audio API, AudioWorklet capture (`public/worklets/capture-processor.js`), `pitchy` (McLeod Pitch Method), `fft.js` for tone spectra (custom F0-aware features; Meyda deliberately not used).
 - Camera (Phase 3): MediaPipe Tasks Vision (Face/Pose Landmarker), lazy-loaded.
-- Persistence: local-first `localStorage` (`src/lib/storage/local-store.ts`); optional Supabase accounts with consented sync (`src/lib/cloud/`, applied migrations in `supabase/migrations/`: one RLS-protected `user_data` row per user plus private `analytics` views, including `result_agreement` from singers' "did this match?" feedback).
+- Persistence: local-first `localStorage` (`src/lib/storage/local-store.ts`); optional Supabase accounts with consented sync (`src/lib/cloud/`, applied migrations in `supabase/migrations/`: one RLS-protected `user_data` row per user plus private `analytics` views, including `result_agreement` from singers' "did this match?" feedback; `public.tester_feedback` is insert-only from the `/feedback` form and read through `analytics.tester_feedback`).
 - Tests: Vitest (`npm test`) for pure modules.
 
 ## Layout
@@ -84,7 +84,7 @@ npm run build
 VOCADITO_DIR=/path/to/vocadito npm run validate   # real-singer validation → docs/validation/
 ```
 
-E2E (Playwright, against a running build): `python3 scripts/make-test-voice.py`, then `BASE_URL=http://localhost:3000 node scripts/e2e-<smoke|exercises|assessment|camera|conditions|qa|account|patterns>.cjs` (patterns needs `python3 scripts/make-test-pattern.py`; realworld needs `QUIET_WAV`) — see docs/QA.md for what each covers and how test media are made. They launch Chromium with `--use-fake-device-for-media-stream --use-fake-ui-for-media-stream --use-file-for-fake-audio-capture=test-results/voice220.wav` (A3 with 5.5 Hz ±15¢ vibrato) so the real worklet pipeline is exercised, and assert on measured output. Use exact button names in selectors: the global live bar has a “Stop all” button.
+E2E (Playwright, against a running build): `python3 scripts/make-test-voice.py`, then `BASE_URL=http://localhost:3000 node scripts/e2e-<smoke|exercises|assessment|camera|conditions|qa|account|patterns|feedback>.cjs` (feedback submits a real row tagged "E2E TEST" — delete it afterwards) (patterns needs `python3 scripts/make-test-pattern.py`; realworld needs `QUIET_WAV`) — see docs/QA.md for what each covers and how test media are made. They launch Chromium with `--use-fake-device-for-media-stream --use-fake-ui-for-media-stream --use-file-for-fake-audio-capture=test-results/voice220.wav` (A3 with 5.5 Hz ±15¢ vibrato) so the real worklet pipeline is exercised, and assert on measured output. Use exact button names in selectors: the global live bar has a “Stop all” button.
 
 ## Validation on real voices
 

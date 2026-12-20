@@ -1,4 +1,4 @@
-import { LayoutGrid, AudioWaveform, UserRound, Mic2, ListChecks, LineChart, Settings2, CircleHelp, Stethoscope, CircleUser, ShieldCheck, FlaskConical, type LucideIcon } from "lucide-react";
+import { LayoutGrid, AudioWaveform, UserRound, Mic2, ListChecks, LineChart, Settings2, CircleHelp, Stethoscope, CircleUser, ShieldCheck, FlaskConical, type LucideIcon, MessageSquareText } from "lucide-react";
 
 export interface NavItem {
   href: string;
@@ -23,6 +23,7 @@ export const HELP_NAV: NavItem[] = [
   { href: "/guide", label: "How to use VocalIQ", short: "Guide", icon: CircleHelp },
   { href: "/science", label: "The science", short: "Science", icon: FlaskConical },
   { href: "/check", label: "Device check", short: "Check", icon: Stethoscope },
+  { href: "/feedback", label: "Send feedback", short: "Feedback", icon: MessageSquareText },
   { href: "/account", label: "Account", short: "Account", icon: CircleUser },
   { href: "/privacy", label: "Privacy", short: "Privacy", icon: ShieldCheck },
 ];

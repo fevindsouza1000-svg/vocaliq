@@ -69,3 +69,7 @@ Needs the vocadito dataset (CC BY 4.0, https://zenodo.org/records/5578807) unzip
 
 `node validation/camera/run.cjs <front videos> app.json` (SHARD=i/n for parallel runs), optionally again with scale 0.5, `python3 -I validation/camera/dlib_ref.py` for the dlib cross-check, then `python3 -I validation/camera/analyse.py`. Run 2026-12-20 on 1,080 videos of 54 talkers (3,230 vowel tokens): face tracked in 100% of frames; mouth wider on /i/ than /u/ for 81% of talkers, jaw drop larger on open vowels for 89%, mouth opening larger in noise for 89% (+14%); half-size frames r = 0.999. The MediaPipe rounding score did not separate /u/ from /i/ (61%, n.s.), so the OO feedback now also accepts a narrower mouth. A harness-only leak (fresh ImageBitmap per frame stops detection after ~4,800 frames) was found and avoided; `validation/camera/stream-test.cjs` confirmed the app's live <video> path tracks 15,000 consecutive frames without loss.
 
+## Tester feedback form (`scripts/e2e-feedback.cjs`)
+
+Runs the Device check, uses **Send with feedback** to carry its report to `/feedback`, fills the form and submits it to Supabase (`public.tester_feedback`, insert-only through the API). It writes a real row with `answers.other` = "E2E TEST — delete me"; remove it afterwards in the SQL editor: `delete from public.tester_feedback where answers->>'other' like 'E2E TEST%';`. Read submissions with `select * from analytics.tester_feedback;`.
+
