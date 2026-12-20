@@ -31,14 +31,16 @@ export const SONG_MIN_VOICED_SEC = 5;
 const NOTE_MIN_SEC = 0.3;
 const SPLIT_CENTS = 70;
 
-export function heldNotes(frames: PitchFrame[]): VoicedFrame[][] {
+export function heldNotes(frames: PitchFrame[], opts: { minSec?: number; splitCents?: number } = {}): VoicedFrame[][] {
+  const minSec = opts.minSec ?? NOTE_MIN_SEC;
+  const split = opts.splitCents ?? SPLIT_CENTS;
   const notes: VoicedFrame[][] = [];
   for (const seg of voicedSegments(removeOctaveGlitches(frames), 0.06)) {
     let cur: VoicedFrame[] = [];
     let ref = 0;
     for (const f of seg.frames) {
       const c = 1200 * Math.log2(f.freq);
-      if (cur.length && Math.abs(c - ref) > SPLIT_CENTS) {
+      if (cur.length && Math.abs(c - ref) > split) {
         notes.push(cur);
         cur = [];
       }
@@ -48,7 +50,7 @@ export function heldNotes(frames: PitchFrame[]): VoicedFrame[][] {
     }
     notes.push(cur);
   }
-  return notes.filter((n) => n.length > 1 && n[n.length - 1].t - n[0].t >= NOTE_MIN_SEC);
+  return notes.filter((n) => n.length > 1 && n[n.length - 1].t - n[0].t >= minSec);
 }
 
 export function analyseSong(frames: PitchFrame[], opts: { a4?: number; saMidi?: number | null } = {}): SongMetrics | null {

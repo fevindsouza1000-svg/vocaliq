@@ -15,6 +15,7 @@ import { MicGate } from "@/components/exercises/parts";
 import { PitchMatchBody } from "@/components/exercises/PitchMatchExercise";
 import { SustainBody } from "@/components/exercises/SustainExercise";
 import { RangeBody } from "@/components/exercises/RangeExercise";
+import { PatternBody } from "@/components/exercises/PatternExercise";
 import { useNotation } from "@/components/exercises/useNotation";
 import { RoomStep, SongStep, SpeakingStep } from "./steps";
 import { VisualExercise } from "@/components/camera/VisualExercise";
@@ -34,6 +35,7 @@ const FLOW: FlowStep[] = [
   { id: "match", title: "Pitch matching", why: "How accurately and quickly you land on a reference note." },
   { id: "range", title: "Range glide", why: "The lowest and highest pitches you can currently produce." },
   { id: "notes", title: "Held notes across your range", why: "Accuracy and steadiness at low, middle and high points — the basis for your comfortable range." },
+  { id: "agility", title: "Quick five-note run", why: "How cleanly you move between notes at speed — a basic agility measure (notes hit within half a semitone)." },
   { id: "visual", title: "Mouth & posture (camera)", why: "Visible mouth shapes, jaw movement, head steadiness and shoulders while you sing five vowels. Optional." },
   { id: "song", title: "Short song", why: "How centred and steady your notes are in real music." },
   { id: "done", title: "Your profile", why: "" },
@@ -44,7 +46,7 @@ function emptyRecord(a4: number, saMidi: number | null, notation: "western" | "s
     // id and startedAt are assigned when the singer begins (not during render).
     id: "", startedAt: "", completedAt: null, a4, saMidi, notation,
     micLabel: null, noiseFloorDbfs: null, noiseClass: null,
-    speech: null, vowel: null, match: null, range: null, notes: [], song: null, skipped: [], profile: null,
+    speech: null, vowel: null, match: null, range: null, notes: [], agility: null, song: null, skipped: [], profile: null,
   };
 }
 
@@ -93,7 +95,7 @@ export function AssessmentRunner() {
     done.profile = buildProfile(done, profile?.goals ?? []);
     saveAssessment(done);
     // Main exercise results also join the practice history.
-    [done.vowel, done.match, done.range].forEach((x) => x && addResult(x));
+    [done.vowel, done.match, done.range, done.agility].forEach((x) => x && addResult(x));
     setRec(done);
     setStep(FLOW.length - 1);
     mic.stop();
@@ -227,6 +229,14 @@ export function AssessmentRunner() {
                   />
                 </>
               ))}
+            {current.id === "agility" && (
+              <>
+                <Card>
+                  <p className="text-sm text-paper-dim">You&apos;ll hear five notes up and back down, quickly. Sing them straight back on “ah”. It starts inside the range you showed — skip if it feels strained.</p>
+                </Card>
+                <PatternBody mic={mic} fixedPattern="five-note-run" startMidi={targets.length ? Math.min(targets[0], targets[targets.length - 1] - 7) : undefined} onComplete={(r) => next({ agility: r })} />
+              </>
+            )}
             {current.id === "song" && <SongStep mic={mic} noiseFloorDbfs={noise} onComplete={(r) => next({ song: r })} />}
           </MicGate>
         )}

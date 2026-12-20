@@ -83,7 +83,7 @@ npm run lint
 npm run build
 ```
 
-E2E (Playwright, against a running build): `python3 scripts/make-test-voice.py`, then `BASE_URL=http://localhost:3000 node scripts/e2e-<smoke|exercises|assessment|camera|conditions|qa>.cjs` — see docs/QA.md for what each covers and how test media are made. They launch Chromium with `--use-fake-device-for-media-stream --use-fake-ui-for-media-stream --use-file-for-fake-audio-capture=test-results/voice220.wav` (A3 with 5.5 Hz ±15¢ vibrato) so the real worklet pipeline is exercised, and assert on measured output. Use exact button names in selectors: the global live bar has a “Stop all” button.
+E2E (Playwright, against a running build): `python3 scripts/make-test-voice.py`, then `BASE_URL=http://localhost:3000 node scripts/e2e-<smoke|exercises|assessment|camera|conditions|qa|account|patterns>.cjs` (patterns needs `python3 scripts/make-test-pattern.py`; realworld needs `QUIET_WAV`) — see docs/QA.md for what each covers and how test media are made. They launch Chromium with `--use-fake-device-for-media-stream --use-fake-ui-for-media-stream --use-file-for-fake-audio-capture=test-results/voice220.wav` (A3 with 5.5 Hz ±15¢ vibrato) so the real worklet pipeline is exercised, and assert on measured output. Use exact button names in selectors: the global live bar has a “Stop all” button.
 
 ## Status / next steps
 

@@ -9,6 +9,7 @@ import type { SustainMetrics } from "@/lib/analysis/sustain";
 import type { RangeMetrics } from "@/lib/analysis/range";
 import { RING_FLOOR_DB, type ToneMetrics } from "@/lib/analysis/tone";
 import { midiToName } from "@/lib/audio/notes";
+import type { PatternMetrics } from "@/lib/analysis/sequence";
 
 export type Tone = "good" | "ok" | "focus";
 
@@ -113,5 +114,18 @@ export function interpretTone(t: ToneMetrics): Observation[] {
   if (t.levelSdDb <= 1.5) out.push({ tone: "good", text: `Very steady loudness through the hold (±${t.levelSdDb.toFixed(1)} dB).` });
   else if (t.levelSdDb <= 3) out.push({ tone: "good", text: `Steady loudness (±${t.levelSdDb.toFixed(1)} dB).` });
   else out.push({ tone: "ok", text: `Loudness varied by ±${t.levelSdDb.toFixed(1)} dB. Aim for an even, unhurried airflow.` });
+  return out;
+}
+
+export function interpretPattern(m: PatternMetrics, fast: boolean): Observation[] {
+  const out: Observation[] = [];
+  const pct = Math.round(m.hitRate * 100);
+  const what = fast ? "run" : "pattern";
+  if (m.hitRate >= 0.9) out.push({ tone: "good", text: `You hit ${m.hits} of ${m.total} notes (${pct}%) within half a semitone — a clean ${what}.`, sources: ["demorestPfordresher2015"] });
+  else if (m.hitRate >= 0.6) out.push({ tone: "ok", text: `You hit ${m.hits} of ${m.total} notes (${pct}%) within half a semitone. Slow it down until every note lands, then build speed.`, sources: ["demorestPfordresher2015"] });
+  else out.push({ tone: "focus", text: `You hit ${m.hits} of ${m.total} notes (${pct}%) within half a semitone. Practise at a slower tempo with the pitch display — real-time visual feedback helps most at this stage.`, sources: ["demorestPfordresher2015", "wilson2005"] });
+  if (m.meanAbsCents !== null) out.push({ tone: m.meanAbsCents <= 25 ? "good" : "ok", text: `Notes you sang were ${m.meanAbsCents.toFixed(0)} cents from their targets on average (lay listeners tolerate roughly 20–40).`, sources: ["larrouyMaestri"] });
+  if (m.missed > 0) out.push({ tone: "ok", text: `${m.missed} note${m.missed > 1 ? "s were" : " was"} missed or blurred into a neighbour${fast ? " — common in fast runs; separate the notes slightly at first" : ""}.` });
+  if (m.octaveOffset !== 0) out.push({ tone: "ok", text: `You sang it ${Math.abs(m.octaveOffset)} octave${Math.abs(m.octaveOffset) > 1 ? "s" : ""} ${m.octaveOffset > 0 ? "above" : "below"} the reference — that's fine and was scored as such.` });
   return out;
 }

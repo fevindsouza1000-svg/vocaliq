@@ -53,7 +53,7 @@ export interface VocalProfile {
   tone: ProfileItem<ToneMetrics>;
   breath: ProfileItem<{ phonationSec: number; levelSdDb: number | null }>;
   intonation: ProfileItem<{ medianAbsDeviationCents: number; withinNoteSdCents: number; heldNotes: number }>;
-  agility: ProfileItem<never>;
+  agility: ProfileItem<{ hitRate: number; meanAbsCents: number | null; patternId: string }>;
   registerTransitions: ProfileItem<never>;
   /** Visible technique from the optional camera step. */
   visibleTechnique: ProfileItem<{ observations: { area: "articulation" | "posture"; tone: "good" | "ok" | "focus"; text: string }[]; trackingQuality: number }>;
@@ -227,7 +227,15 @@ export function buildProfile(a: AssessmentRecord, goals: Goal[] = []): VocalProf
     visibleTechnique = missing("The face wasn't tracked reliably enough to report visible technique. Try better front lighting.");
   }
 
-  if (goals.includes("agility")) addFocus("agility", 0.3, "Agility isn't measured yet; your routine includes agility practice because it's one of your goals.", "low");
+  let agility: VocalProfile["agility"] = missing(a.skipped.includes("agility") ? "Agility step skipped." : "Agility pattern not completed.");
+  if (a.agility && a.agility.confidence.level !== "insufficient") {
+    const m = a.agility.metrics;
+    const c = a.agility.confidence.level;
+    agility = { value: { hitRate: m.hitRate, meanAbsCents: m.meanAbsCents, patternId: a.agility.patternId }, confidence: c, evidence: `${m.hits} of ${m.total} notes of a fast five-note run sung within half a semitone.` };
+    if (m.hitRate < 0.6) addFocus("agility", 0.55, `In the fast run you hit ${m.hits} of ${m.total} notes.`, c);
+    else if (m.hitRate < 0.85) addFocus("agility", 0.35, `In the fast run you hit ${m.hits} of ${m.total} notes — some notes blurred.`, c);
+    else if (m.meanAbsCents !== null && m.meanAbsCents <= 30) addStrength("agility", `Clean fast run (${m.hits}/${m.total} notes, ±${m.meanAbsCents.toFixed(0)}¢).`, c);
+  } else if (goals.includes("agility")) addFocus("agility", 0.3, "Agility wasn't measured in this assessment; your routine includes agility practice because it's one of your goals.", "low");
 
   return {
     generatedAt: new Date().toISOString(),
@@ -240,7 +248,7 @@ export function buildProfile(a: AssessmentRecord, goals: Goal[] = []): VocalProf
     tone,
     breath,
     intonation,
-    agility: missing("Agility measurement is in development."),
+    agility,
     registerTransitions: missing("Register-transition detection needs further research; it isn't measured yet."),
     visibleTechnique,
     strengths: mergeStrengths(strengths),

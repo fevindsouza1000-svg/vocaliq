@@ -52,6 +52,14 @@ const btn = (page, name) => page.getByRole("button", { name, exact: true });
     await btn(page, "Hear note & record").click();
     await btn(page, "Use this take & continue").click({ timeout: 20000 });
   }
+  // Agility: five-note run (a single held tone hits only the matching notes)
+  await page.waitForSelector("text=Quick five-note run");
+  await btn(page, "Hear it & sing").click();
+  await page.waitForSelector("text=Your result", { timeout: 25000 });
+  const agil = await page.locator("text=Notes hit").count();
+  console.log("agility measured:", agil > 0);
+  if (await page.getByRole("button", { name: "Use this take & continue", exact: true }).count()) await btn(page, "Use this take & continue").click();
+  else await btn(page, "Skip step").click();
   await page.screenshot({ path: OUT + "/40-assessment-song.png", fullPage: true });
   // Song
   await btn(page, "Record song").click();
@@ -72,7 +80,7 @@ const btn = (page, name) => page.getByRole("button", { name, exact: true });
   else {
     console.log("speaking:", p.speakingPitch.value && p.speakingPitch.value.midi.toFixed(1), "| observed:", JSON.stringify(p.observedRange.value), "| comfortable:", JSON.stringify(p.comfortableRange.value), p.comfortableRange.evidence);
     console.log("strengths:", p.strengths.map((s) => s.area).join(","), "| focus:", p.focusAreas.map((f) => `${f.area}:${f.priority.toFixed(2)}`).join(","));
-    console.log("noise:", stored[0].noiseClass, "| notes:", stored[0].notes.length, "| skipped:", stored[0].skipped.join(","));
+    console.log("agility:", stored[0].agility ? stored[0].agility.metrics.hits + "/" + stored[0].agility.metrics.total : "none", "| noise:", stored[0].noiseClass, "| notes:", stored[0].notes.length, "| skipped:", stored[0].skipped.join(","));
     if (Math.round(p.speakingPitch.value.midi) !== 57) fail("speaking pitch should be A3 (57) for the synthetic voice");
     if (p.comfortableRange.value !== null) fail("only A3 was sung accurately; no comfortable range should be claimed");
     if (p.pitchAccuracy.confidence !== "low") fail("noisy room should cap confidence at low, got " + p.pitchAccuracy.confidence);

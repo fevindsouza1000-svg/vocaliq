@@ -13,7 +13,7 @@ import { TrendChart, type TrendPoint } from "@/components/progress/TrendChart";
 import { ConfidenceBadge, DeleteResultButton, MetricTile } from "@/components/exercises/parts";
 import { headline, formatDate } from "@/components/exercises/RecentResults";
 import { byExercise, conditionsDiffer, practiceDays } from "@/lib/exercises/history";
-import { EXERCISES } from "@/lib/exercises/catalog";
+import { EXERCISES, EXERCISE_ORDER } from "@/lib/exercises/catalog";
 import type { ExerciseResult } from "@/lib/exercises/types";
 
 function trend<R extends ExerciseResult>(list: R[], value: (r: R) => number, detail: (r: R) => string): TrendPoint[] {
@@ -64,7 +64,7 @@ export function ProgressView() {
         <MetricTile label="Routine items done" value={String(practice.length)} sub={`${results.length} saved measurements`} />
         <MetricTile label="Practice days" value={String(practiceDays(activity, 7))} unit="/ 7" sub="last 7 days" />
         <MetricTile label="Practice days" value={String(practiceDays(activity, 30))} unit="/ 30" sub="last 30 days" />
-        <MetricTile label="Exercises used" value={String(new Set(results.map((r) => r.exercise)).size)} unit="/ 3" />
+        <MetricTile label="Exercises used" value={String(new Set(results.map((r) => r.exercise)).size)} unit={`/ ${EXERCISE_ORDER.length}`} />
       </div>
 
       <div className="mb-10 grid gap-5 lg:grid-cols-2">

@@ -8,8 +8,9 @@ import type { SustainMetrics } from "@/lib/analysis/sustain";
 import type { MatchSummary, TrialMetrics } from "@/lib/analysis/match";
 import type { RangeMetrics } from "@/lib/analysis/range";
 import type { ToneMetrics } from "@/lib/analysis/tone";
+import type { PatternMetrics } from "@/lib/analysis/sequence";
 
-export type ExerciseId = "pitch-match" | "sustain" | "range";
+export type ExerciseId = "pitch-match" | "sustain" | "range" | "pattern";
 
 export interface RecordingConditions {
   micLabel: string | null;
@@ -45,4 +46,12 @@ export interface RangeResult extends BaseResult {
   metrics: RangeMetrics;
 }
 
-export type ExerciseResult = PitchMatchResult | SustainResult | RangeResult;
+export interface PatternResult extends BaseResult {
+  exercise: "pattern";
+  patternId: string;
+  startMidi: number;
+  tempo: number;
+  metrics: PatternMetrics;
+}
+
+export type ExerciseResult = PitchMatchResult | SustainResult | RangeResult | PatternResult;

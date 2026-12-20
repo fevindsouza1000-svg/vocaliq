@@ -52,3 +52,8 @@ _Last run: 2026-12-19, production build, headless Chromium (Playwright) with fak
 - Safari/iOS and Firefox on real hardware (AudioContext unlock, MediaPipe GPU delegate, camera + mic together); Android Chrome.
 - Real faces with varied skin tones, glasses, beards and lighting for the camera metrics and especially the experimental tongue classifier.
 - A live AI-coach response (requires a valid `ANTHROPIC_API_KEY`; logic is unit tested with an injected client).
+
+## Pattern player (`scripts/e2e-patterns.cjs`)
+
+`python3 scripts/make-test-pattern.py` writes `test-results/pattern-g3.wav` (the five-note scale from G3, 0.6 s per note, looped). The test opens `/studio/patterns?p=five-note-scale`, checks the default start note (G3), lets the reference play, sings it back through the fake mic and asserts ≥7/9 notes hit, then saves. Last run: 9/9, 0¢ mean error. The assessment suite also runs the new agility step (a held A3 hits 1/9 of the run, as expected).
+

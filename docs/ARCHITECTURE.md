@@ -1,6 +1,6 @@
 # VocalIQ — Technical Proposal & Architecture
 
-_Status: all six roadmap phases implemented and tested with synthetic media (see docs/QA.md). Outstanding: validation with real singers and devices, agility measurement, register detection, optional cloud sync. Last updated 2026-12-19._
+_Status: all six roadmap phases implemented and tested with synthetic media (see docs/QA.md). Outstanding: validation with real singers and devices, register detection. Accounts with consent-based cloud sync and the pattern player (agility) are built. Last updated 2026-12-20._
 
 ## 1. Product analysis
 
@@ -121,7 +121,7 @@ Done in Phase 2: worklet capture, take recording/playback, pitch matching, susta
 
 1. Record a corpus of real voices and faces (voice types, styles, skin tones, laptop/USB/Bluetooth mics, quiet vs noisy rooms) and tune thresholds in `confidence.ts`, `interpret.ts`, `profile.ts`, `compare.ts` and the camera summary against hand labels; repeat-test the same singers to set true smallest-meaningful-change values.
 2. Real-device testing: Safari/iOS, Firefox, Android.
-3. Agility measurement (note segmentation of runs against a played pattern).
+3. ~~Agility measurement~~ — done: `lib/analysis/sequence.ts` segments held notes and aligns them to the played pattern (Needleman–Wunsch, octave-tolerant); a note is a hit within ±50¢. Used by `/studio/patterns` and the assessment's five-note-run step.
 4. Optional account and Supabase sync (schema in `supabase/schema.sql`), opt-in recording storage.
 5. Register-transition research (timbre/pitch discontinuities at consistent pitches).
 

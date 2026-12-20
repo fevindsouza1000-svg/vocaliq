@@ -162,7 +162,14 @@ export function ProfileView({ assessment }: { assessment: AssessmentRecord }) {
             </>
           )}
         </Item>
-        <Item title="Agility" item={p.agility} />
+        <Item title="Agility" item={p.agility}>
+          {(v) => (
+            <>
+              <Big unit="% of notes hit">{Math.round(v.hitRate * 100)}</Big>
+              {v.meanAbsCents !== null && <p className="mt-2 text-sm text-paper-dim">Average error {v.meanAbsCents.toFixed(0)}¢ on notes sung</p>}
+            </>
+          )}
+        </Item>
         <Item title="Register transitions" item={p.registerTransitions} />
         {p.visibleTechnique ? (
           <Item title="Visible technique" item={p.visibleTechnique}>

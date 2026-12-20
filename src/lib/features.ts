@@ -27,7 +27,7 @@ export const FEATURES = {
   tessitura: { id: "tessitura", label: "Comfortable range estimate (multi-exercise)", phase: 4, status: "available" },
   speaking: { id: "speaking", label: "Speaking-pitch analysis", phase: 4, status: "available" },
   songIntonation: { id: "songIntonation", label: "Held-note intonation in songs", phase: 4, status: "available" },
-  agility: { id: "agility", label: "Agility (runs) measurement", phase: 4, status: "planned" },
+  agility: { id: "agility", label: "Agility & pattern exercises (scales, runs, sargam)", phase: 4, status: "available" },
   faceLandmarks: { id: "faceLandmarks", label: "Mouth, jaw & vowel-shape analysis (MediaPipe)", phase: 3, status: "available" },
   posture: { id: "posture", label: "Head movement & shoulder posture", phase: 3, status: "available" },
   tongueVisibility: { id: "tongueVisibility", label: "Visible tongue observation (experimental)", phase: 3, status: "available" },

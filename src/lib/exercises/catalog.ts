@@ -20,6 +20,24 @@ export interface ExerciseInfo {
 }
 
 export const EXERCISES: Record<ExerciseId, ExerciseInfo> = {
+  pattern: {
+    id: "pattern",
+    href: "/studio/patterns",
+    title: "Scales, runs & sargam",
+    tagline: "Hear a pattern in your key, sing it back, see every note.",
+    minutes: 3,
+    what: "Choose a pattern — a five-note scale, a fast run, an arpeggio, intervals, or sargam and alankars from your Sa. Listen to it, then sing it back. Each note is checked against its target.",
+    why: "Scales and runs build accurate, agile pitch control; singing them with live visual feedback has been shown to help, especially for beginners.",
+    how: [
+      "Pick a pattern and a comfortable starting note (or your Sa).",
+      "Press “Hear it & sing”: listen to the whole pattern — the microphone ignores it.",
+      "When the bar turns red, sing it back on “la” or sargam, at a steady pace.",
+    ],
+    reps: "Three times per pattern; move the starting note up or down a step each time.",
+    listenFor: ["Each note landing cleanly before you move on", "Even rhythm — speed comes after accuracy"],
+    avoid: ["Rushing fast runs before the slow version is clean", "Pushing at the top of the pattern"],
+    measures: ["Notes hit (within half a semitone)", "Average error per note", "Missed notes"],
+  },
   "pitch-match": {
     id: "pitch-match",
     href: "/studio/match",
@@ -76,7 +94,7 @@ export const EXERCISES: Record<ExerciseId, ExerciseInfo> = {
   },
 };
 
-export const EXERCISE_ORDER: ExerciseId[] = ["pitch-match", "sustain", "range"];
+export const EXERCISE_ORDER: ExerciseId[] = ["pitch-match", "sustain", "range", "pattern"];
 
 export const SAFETY_NOTE =
   "Never sing through pain. Stop and rest if your voice feels tired, scratchy or strained. If hoarseness lasts more than four weeks — or sooner if you have pain, trouble breathing or swallowing, or are worried — see an ENT doctor (clinical guideline).";

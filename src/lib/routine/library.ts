@@ -32,6 +32,7 @@ const MID_UP: Experience[] = ["intermediate", "advanced", "professional"];
 const ADV: Experience[] = ["advanced", "professional"];
 const TUNER = { href: "/studio", label: "Open live pitch" };
 const DRONE = { href: "/studio#drone", label: "Open Sa drone" };
+const pat = (id: string, label = "Practise with the pattern player") => ({ href: `/studio/patterns?p=${id}`, label });
 
 export const LIBRARY: PracticeExercise[] = [
   /* ------------------------------- Warm-ups ------------------------------ */
@@ -73,14 +74,14 @@ export const LIBRARY: PracticeExercise[] = [
     reps: "1–3 sets of five notes.", listenFor: ["Landing directly on the note", "A steady hold after arriving"], avoid: ["Sliding up from below", "Singing loudly to find the pitch"],
   },
   {
-    id: "pa-sing-check", title: "Sing, check, adjust", blocks: ["pitch-accuracy", "intonation"], levels: ALL, pathway: "any", intensity: "gentle", tool: TUNER,
+    id: "pa-sing-check", title: "Sing, check, adjust", blocks: ["pitch-accuracy", "intonation"], levels: ALL, pathway: "any", intensity: "gentle", tool: pat("five-note-scale"),
     what: "Sing a slow five-note scale on “la”, holding each note while watching the live pitch display; adjust until the line is centred.",
     why: "Seeing your pitch while you sing helps you connect what you hear and feel with what you're actually producing.",
     how: ["Pick a comfortable starting note on the keyboard.", "Sing each scale note for about two seconds.", "If the line is off-centre, adjust gently — then sing it again without looking."],
     reps: "3 scales, starting a step higher each time.", listenFor: ["Matching the note before looking", "Small, calm corrections"], avoid: ["Staring at the screen instead of listening", "Large lurching corrections"],
   },
   {
-    id: "pa-intervals", title: "Interval ladder", blocks: ["pitch-accuracy"], levels: MID_UP, pathway: "western", intensity: "moderate", tool: TUNER,
+    id: "pa-intervals", title: "Interval ladder", blocks: ["pitch-accuracy"], levels: MID_UP, pathway: "western", intensity: "moderate", tool: pat("intervals-ladder"),
     what: "From a reference note, sing seconds, thirds, fourths and fifths up and back to the reference.",
     why: "Accurate intervals are what melodies are built from; this trains your inner sense of distance between notes.",
     how: ["Play a reference on the keyboard.", "Sing 1–2–1, 1–3–1, 1–4–1, 1–5–1 on “la”.", "Check the landing note with the live pitch display."],
@@ -94,7 +95,7 @@ export const LIBRARY: PracticeExercise[] = [
     reps: "5 rounds of Sa–Pa–Sa'.", listenFor: ["The beating disappearing as you lock in", "Effortless return to Sa"], avoid: ["Approaching Sa from below every time"],
   },
   {
-    id: "hi-sargam", title: "Sargam with the drone", blocks: ["pitch-accuracy", "intonation"], levels: ALL, pathway: "hindustani", intensity: "moderate", tool: DRONE,
+    id: "hi-sargam", title: "Sargam with the drone", blocks: ["pitch-accuracy", "intonation"], levels: ALL, pathway: "hindustani", intensity: "moderate", tool: pat("sargam-aroha-avaroha"),
     what: "Sing S R G m P D N Ṡ and back in madhya saptak against the drone, slowly and evenly.",
     why: "Builds accurate placement of every shuddha swara relative to your Sa.",
     how: ["Drone on your Sa.", "Sing each swara for two beats, naming it.", "Descend the same way; then repeat on “aa”."],
@@ -160,7 +161,7 @@ export const LIBRARY: PracticeExercise[] = [
     reps: "5 sirens.", listenFor: ["A connected sound with no breaks", "Ease at the edges"], avoid: ["Forcing the top or bottom notes"],
   },
   {
-    id: "rg-edges", title: "Scales at the edges", blocks: ["range"], levels: MID_UP, pathway: "any", intensity: "moderate", tool: TUNER,
+    id: "rg-edges", title: "Scales at the edges", blocks: ["range"], levels: MID_UP, pathway: "any", intensity: "moderate", tool: pat("five-note-scale"),
     what: "Five-note scales starting a semitone higher each time, stopping one step before strain — then the same downward.",
     why: "Extends your comfortable range by small, safe increments.",
     how: ["Start well inside your comfortable range.", "Move up by semitones on “ee” or “oo”.", "Stop as soon as quality or ease drops."],
@@ -212,14 +213,14 @@ export const LIBRARY: PracticeExercise[] = [
     reps: "3–5 passes.", listenFor: ["Each held note centred"], avoid: ["Speeding up before it's accurate"],
   },
   {
-    id: "hi-aroha", title: "Aroha–avaroha", blocks: ["intonation", "pitch-accuracy"], levels: ALL, pathway: "hindustani", intensity: "moderate", tool: DRONE,
+    id: "hi-aroha", title: "Aroha–avaroha", blocks: ["intonation", "pitch-accuracy"], levels: ALL, pathway: "hindustani", intensity: "moderate", tool: pat("sargam-aroha-avaroha"),
     what: "Sing the ascending and descending scale of a thaat (start with Bilawal: S R G m P D N Ṡ) with the drone.",
     why: "Trains the shape and intonation of scales used in raag music.",
     how: ["Drone on.", "Sing aroha slowly, then avaroha.", "Repeat in Kalyan (tivra Ma) or Kafi (komal Ga, Ni) once secure."],
     reps: "3 rounds per thaat.", listenFor: ["Komal and tivra swaras placed precisely"], avoid: ["Rushing the descent"],
   },
   {
-    id: "hi-alankar", title: "Alankar practice", blocks: ["intonation", "agility"], levels: MID_UP, pathway: "hindustani", intensity: "moderate", tool: DRONE,
+    id: "hi-alankar", title: "Alankar practice", blocks: ["intonation", "agility"], levels: MID_UP, pathway: "hindustani", intensity: "moderate", tool: pat("alankar-1"),
     what: "Patterned sequences such as S R G, R G m, G m P … ascending and descending.",
     why: "Alankars build accuracy, agility and fluency across the octave.",
     how: ["Drone on.", "Sing each three-note group evenly.", "Increase tempo only when every swara is clean."],
@@ -234,14 +235,14 @@ export const LIBRARY: PracticeExercise[] = [
   },
   /* ---------------------------------- Agility ---------------------------- */
   {
-    id: "ag-five-runs", title: "Five-note runs", blocks: ["agility"], levels: MID_UP, pathway: "any", intensity: "moderate",
+    id: "ag-five-runs", title: "Five-note runs", blocks: ["agility"], levels: MID_UP, pathway: "any", intensity: "moderate", tool: pat("five-note-run"),
     what: "Sing 1-2-3-4-5-4-3-2-1 on “ah” or “la”, starting slowly and speeding up step by step.",
     why: "Builds the quick, accurate note changes needed for runs and ornaments.",
     how: ["Start slowly with every note distinct.", "Speed up in small steps.", "Move the pattern up by semitones."],
     reps: "3 tempos, 3 keys.", listenFor: ["Every note audible at speed"], avoid: ["Aspirating each note (“ha-ha”) unless intended"],
   },
   {
-    id: "west-arpeggio", title: "Arpeggios", blocks: ["agility", "range"], levels: MID_UP, pathway: "western", intensity: "moderate",
+    id: "west-arpeggio", title: "Arpeggios", blocks: ["agility", "range"], levels: MID_UP, pathway: "western", intensity: "moderate", tool: pat("major-arpeggio"),
     what: "Major arpeggio 1-3-5-8-5-3-1 on “ah”, legato, moving up by semitones.",
     why: "Trains accurate leaps and smooth movement across a wider span.",
     how: ["Start mid-range.", "Sing legato, connecting each note.", "Ascend by semitones while it stays easy."],

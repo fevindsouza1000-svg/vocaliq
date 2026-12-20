@@ -93,4 +93,14 @@ describe("visible technique", () => {
     const skipped = buildProfile(assessment({ skipped: ["visual"] }));
     expect(skipped.visibleTechnique.evidence).toContain("microphone-only");
   });
+
+  it("turns a measured fast run into an agility item and focus area", () => {
+    const conf = { level: "medium" as const, reasons: [] };
+    const metrics = { notes: [], hits: 4, total: 9, hitRate: 4 / 9, meanAbsCents: 35, missed: 5, extra: 0, octaveOffset: 0, voicedSec: 3 };
+    const base = assessment();
+    const a = { ...base, agility: { id: "p1", exercise: "pattern" as const, createdAt: "2026-12-20T00:00:00Z", conditions: base.vowel!.conditions, confidence: conf, a4: 440, patternId: "five-note-run", startMidi: 50, tempo: 1, metrics } };
+    const p = buildProfile(a);
+    expect(p.agility.value).toEqual({ hitRate: 4 / 9, meanAbsCents: 35, patternId: "five-note-run" });
+    expect(p.focusAreas.find((f) => f.area === "agility")?.priority).toBe(0.55);
+  });
 });

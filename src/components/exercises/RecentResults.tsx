@@ -2,6 +2,7 @@
 import { useResults, deleteResult } from "@/hooks/useStore";
 import type { ExerciseId, ExerciseResult } from "@/lib/exercises/types";
 import { midiToName } from "@/lib/audio/notes";
+import { findPattern } from "@/lib/exercises/patterns";
 import { Card, CardTitle } from "@/components/ui/primitives";
 import { ConfidenceBadge, DeleteResultButton } from "./parts";
 
@@ -14,6 +15,8 @@ export function headline(r: ExerciseResult): string {
       const v = r.metrics.vibrato;
       return `${r.metrics.phonationSec.toFixed(1)} s held · ±${r.metrics.stabilityCents.toFixed(0)}¢ wander · ${v.detected ? `vibrato ${v.rateHz!.toFixed(1)} Hz ±${v.extentCents!.toFixed(0)}¢` : "straight tone"}`;
     }
+    case "pattern":
+      return `${r.metrics.hits}/${r.metrics.total} notes hit${r.metrics.meanAbsCents !== null ? ` · ±${r.metrics.meanAbsCents.toFixed(0)}¢ average` : ""} · ${findPattern(r.patternId)?.title ?? r.patternId}`;
     case "range":
       return `${midiToName(r.metrics.lowMidi)} – ${midiToName(r.metrics.highMidi)} · ${Math.round(r.metrics.spanSemitones)} semitones observed`;
   }

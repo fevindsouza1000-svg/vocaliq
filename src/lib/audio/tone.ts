@@ -12,10 +12,10 @@ function ctx(): AudioContext {
 }
 
 /** Soft, piano-ish reference note with a gentle harmonic stack and decay. */
-export function playReferenceNote(midi: number, durationSec = 1.6, a4 = DEFAULT_A4): void {
+export function playReferenceNote(midi: number, durationSec = 1.6, a4 = DEFAULT_A4, delaySec = 0): void {
   const ac = ctx();
   const f = midiToFreq(midi, a4);
-  const now = ac.currentTime;
+  const now = ac.currentTime + delaySec;
   const out = ac.createGain();
   out.gain.setValueAtTime(0, now);
   out.gain.linearRampToValueAtTime(0.28, now + 0.015);
@@ -148,3 +148,9 @@ export function playSamples(samples: Float32Array, sampleRate: number, onEnded?:
   };
 }
 
+
+/** Plays a melodic pattern with notes scheduled on the audio clock. Returns its total duration (s). */
+export function playPattern(midis: number[], noteSec: number, a4 = DEFAULT_A4): number {
+  midis.forEach((m, i) => playReferenceNote(m, Math.max(0.25, noteSec * 1.15), a4, 0.05 + i * noteSec));
+  return 0.05 + midis.length * noteSec + 0.3;
+}
