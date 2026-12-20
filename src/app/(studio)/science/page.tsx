@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import vocadito from "../../../../docs/validation/vocadito.json";
+import vocalset from "../../../../docs/validation/vocalset.json";
 import { PageHeader, Card, Pill } from "@/components/ui/primitives";
 import { SOURCES, LEVEL_LABEL, type EvidenceLevel } from "@/lib/evidence/sources";
 
@@ -30,30 +31,30 @@ const MEASURES: { name: string; how: string; evidence: string; level: EvidenceLe
   {
     name: "Vibrato rate and extent",
     how: "The slow pitch trend is removed from a held note; regular oscillations between 3 and 9 Hz are counted.",
-    evidence: "Classical vibrato typically measures 5–7 Hz with up to about ±1 semitone. Measured vibrato does not always match what listeners hear.",
+    evidence: "Classical vibrato typically measures 5–7 Hz with up to about ±1 semitone. Measured vibrato does not always match what listeners hear. On professional singers, VocalIQ agreed with a Praat-based reference on 93% of held notes; it rarely reports vibrato that isn't there but misses some.",
     level: "studies",
-    refs: ["prame1994", "howes2004"],
+    refs: ["prame1994", "howes2004", "wilkins2018", "praat"],
   },
   {
     name: "Harmonicity (harmonics-to-noise)",
     how: "Estimated from the height of the autocorrelation peak of each voiced frame.",
-    evidence: "Harmonics-to-noise ratio tracks hoarseness. Absolute values depend on the method, so VocalIQ uses it to compare your own takes, not to judge against others.",
+    evidence: "Harmonics-to-noise ratio tracks hoarseness. Absolute values depend on the method, so VocalIQ uses it to compare your own takes, not to judge against others. VocalIQ's values rank voices the same way as Praat's (r = 0.98) and drop when singers sing breathily.",
     level: "studies",
-    refs: ["yumoto1982", "boersma1993"],
+    refs: ["yumoto1982", "boersma1993", "praat", "wilkins2018"],
   },
   {
     name: "H1–H2 (first vs second harmonic)",
     how: "Level difference between the first two harmonics of the held note.",
-    evidence: "Associated with breathier phonation, but only a weak predictor of how breathy a voice sounds; strongly affected by vowel and pitch.",
+    evidence: "Associated with breathier phonation, but only a weak predictor of how breathy a voice sounds to listeners; strongly affected by vowel and pitch. VocalIQ's values match Praat's (r = 0.96), rise when professional singers sing breathily and fall when they belt.",
     level: "limited",
-    refs: ["hillenbrand1994"],
+    refs: ["hillenbrand1994", "praat", "wilkins2018"],
   },
   {
     name: "Ring (2–4 kHz energy)",
     how: "Energy in the 2–4 kHz band relative to lower frequencies.",
-    evidence: "In trained classical voices this region forms the singer's formant, which helps a voice carry. Other styles use it differently.",
+    evidence: "In trained classical voices this region forms the singer's formant, which helps a voice carry. Other styles use it differently. In professional singers it rose when belting and fell when singing breathily, as expected.",
     level: "studies",
-    refs: ["sundberg1974"],
+    refs: ["sundberg1974", "wilkins2018"],
   },
   {
     name: "Comfortable hold length",
@@ -118,6 +119,45 @@ function ValidationCard() {
   );
 }
 
+type Agree = { notes: number; pearson: number };
+type Group = { technique: string; metric: string; pairs: number; inExpectedDirection: number; signTestP: number };
+
+/** Results of validation/vocalset.validation.ts + vocalset_praat.py (professional singers, Praat reference). */
+function ToneValidationCard() {
+  const v = vocalset as unknown as { files: number; agreement: Record<string, Agree>; groups: Group[]; vibratoVsPraat: { notes: number; agreementPct: number; sensitivityPct: number; specificityPct: number } };
+  const g = (t: string, m: string) => v.groups.find((x) => x.technique === t && x.metric === m)!;
+  const vib = v.vibratoVsPraat;
+  const items: [string, string, string][] = [
+    ["Harmonicity vs Praat", `r = ${v.agreement.hnrDb.pearson}`, `${v.agreement.hnrDb.notes.toLocaleString("en-GB")} notes; ranks voices the same way as the research standard`],
+    ["H1–H2 vs Praat", `r = ${v.agreement.h1h2Db.pearson}`, "same notes, independent harmonic measurement"],
+    ["Breathy singing detected", `${g("breathy", "h1h2Db").inExpectedDirection}%`, `of ${g("breathy", "h1h2Db").pairs} singer–vowel pairs: H1–H2 rose vs straight singing (Praat: ${g("breathy", "praat_h1h2").inExpectedDirection}%)`],
+    ["Belting detected", `${g("belt", "brightnessHz").inExpectedDirection}%`, `of ${g("belt", "brightnessHz").pairs} pairs: brightness rose; ring rose in ${g("belt", "ringDb").inExpectedDirection}%`],
+    ["Vibrato vs Praat", `${vib.agreementPct}%`, `agreement on ${vib.notes} held notes; finds ${vib.sensitivityPct}% of vibrato, false alarms on ${100 - vib.specificityPct}% of notes without it`],
+  ];
+  return (
+    <Card className="mb-10" id="validation-tone">
+      <h2 className="mb-1 font-display text-2xl">Tone and vibrato, tested on professional singers</h2>
+      <p className="mb-4 text-sm text-paper-dim">
+        VocalIQ&apos;s tone and vibrato code was run on {v.files} recordings by 20 professional singers who sang straight, breathy, belted and with vibrato on purpose{" "}
+        <a href="#wilkins2018" className="text-xs text-brass hover:underline">[Wilkins]</a>, and compared with Praat, the standard research tool{" "}
+        <a href="#praat" className="text-xs text-brass hover:underline">[Praat]</a>.
+      </p>
+      <dl className="grid gap-3 sm:grid-cols-2">
+        {items.map(([k, val, sub]) => (
+          <div key={k} className="rounded-xl border border-ink-700 p-3">
+            <dt className="text-xs uppercase tracking-[0.14em] text-paper-mute">{k}</dt>
+            <dd className="mt-1 font-mono text-2xl text-paper tabular">{val}</dd>
+            <dd className="mt-1 text-xs text-paper-dim">{sub}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="mt-4 text-xs text-paper-mute">
+        What this shows: the numbers measure what they claim and respond to real changes in technique. What it doesn&apos;t: a &ldquo;right&rdquo; value for your voice — studio microphones were used, and phone or laptop mics colour tone, so compare tone only between takes on the same microphone. The vibrato sample is small (long held notes only). Details: docs/validation/vocalset.md.
+      </p>
+    </Card>
+  );
+}
+
 export default function SciencePage() {
   return (
     <div>
@@ -162,6 +202,7 @@ export default function SciencePage() {
       </div>
 
       <ValidationCard />
+      <ToneValidationCard />
 
       <Card className="mb-10">
         <h2 className="mb-3 font-display text-2xl">What isn&apos;t proven yet</h2>

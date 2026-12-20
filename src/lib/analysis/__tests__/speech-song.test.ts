@@ -55,6 +55,13 @@ describe("analyseSong", () => {
     const f = frames(3, (t) => midiToFreq(t < 1 ? 60 : t < 2 ? 62 : 64));
     expect(heldNotes(f)).toHaveLength(3);
   });
+  it("keeps a note with wide operatic vibrato whole (VocalSet regression)", () => {
+    // ±90¢ at 5.5 Hz for 2 s, then a whole tone up with the same vibrato.
+    const f = frames(4, (t) => midiToFreq(t < 2 ? 60 : 62) * Math.pow(2, (90 * Math.sin(2 * Math.PI * 5.5 * t)) / 1200));
+    const notes = heldNotes(f);
+    expect(notes).toHaveLength(2);
+    expect(notes[0][notes[0].length - 1].t - notes[0][0].t).toBeGreaterThan(1.7);
+  });
   it("returns null for too little singing", () => {
     expect(analyseSong(melody([[60, 1, 0], [62, 1, 0]]))).toBeNull();
   });

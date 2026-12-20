@@ -10,7 +10,7 @@
  */
 import type { PitchFrame } from "@/lib/audio/pitch";
 import { freqToMidi, midiToFreq, DEFAULT_A4 } from "@/lib/audio/notes";
-import { mean, median, percentile, sd } from "./stats";
+import { boxcar, mean, median, percentile, sd } from "./stats";
 import { frameStep, isVoiced, removeOctaveGlitches, voicedSegments, type VoicedFrame } from "./segments";
 
 export interface SongMetrics {
@@ -31,23 +31,44 @@ export const SONG_MIN_VOICED_SEC = 5;
 const NOTE_MIN_SEC = 0.3;
 const SPLIT_CENTS = 70;
 
-export function heldNotes(frames: PitchFrame[], opts: { minSec?: number; splitCents?: number } = {}): VoicedFrame[][] {
+/**
+ * Splits voiced segments into held notes. A new note starts when the pitch,
+ * averaged over ~150 ms, moves more than `splitCents` from the current note.
+ * The averaging matters: classical vibrato swings ±50–100 cents at 5–7 Hz and,
+ * compared frame by frame, chopped sustained notes into fragments (found on
+ * VocalSet's vibrato arpeggios; see docs/validation/vocalset.md). A 150 ms
+ * moving average cuts a 5.5 Hz swing to about a fifth.
+ */
+export function heldNotes(frames: PitchFrame[], opts: { minSec?: number; splitCents?: number; smoothSec?: number } = {}): VoicedFrame[][] {
   const minSec = opts.minSec ?? NOTE_MIN_SEC;
   const split = opts.splitCents ?? SPLIT_CENTS;
+  const dt = frameStep(frames);
+  const w = Math.max(1, Math.round((opts.smoothSec ?? 0.15) / dt) | 1);
   const notes: VoicedFrame[][] = [];
   for (const seg of voicedSegments(removeOctaveGlitches(frames), 0.06)) {
+    const raw = seg.frames.map((f) => 1200 * Math.log2(f.freq));
+    const smooth = boxcar(raw, w);
     let cur: VoicedFrame[] = [];
+    let curRaw: number[] = [];
+    let curS: number[] = [];
     let ref = 0;
-    for (const f of seg.frames) {
-      const c = 1200 * Math.log2(f.freq);
-      if (cur.length && Math.abs(c - ref) > split) {
+    let refS = 0;
+    seg.frames.forEach((f, i) => {
+      // Split only when the frame AND the ~150 ms average have moved: a real note
+      // change moves both; vibrato moves only the frame.
+      if (cur.length && Math.abs(raw[i] - ref) > split && Math.abs(smooth[i] - refS) > split / 2) {
         notes.push(cur);
         cur = [];
+        curRaw = [];
+        curS = [];
       }
       cur.push(f);
-      // Reference = median of the note so far (robust to vibrato).
-      ref = median(cur.slice(-25).map((x) => 1200 * Math.log2(x.freq)));
-    }
+      curRaw.push(raw[i]);
+      curS.push(smooth[i]);
+      // References = medians of the note so far (robust to slides and vibrato).
+      ref = median(curRaw.slice(-25));
+      refS = median(curS.slice(-25));
+    });
     notes.push(cur);
   }
   return notes.filter((n) => n.length > 1 && n[n.length - 1].t - n[0].t >= minSec);

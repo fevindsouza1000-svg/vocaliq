@@ -25,14 +25,14 @@ The held-note segmentation used to score patterns, compared with annotator 1 (on
 
 | onsetTolMs | appPrecision | appRecall | appF | previous120msF | annotator2F |
 | --- | --- | --- | --- | --- | --- |
-| 50 | 74.2 | 59.6 | 65.6 | 58.7 | 74 |
-| 100 | 83.3 | 66.8 | 73.5 | 66 | 78.1 |
+| 50 | 74 | 58.4 | 64.7 | 58.7 | 74 |
+| 100 | 84.5 | 66.6 | 73.9 | 67.3 | 78.1 |
 
 Noise alone (no singer, 60 s of broadband noise at −60 dBFS): 0% of frames shown as a note. Steady tonal hum is handled by setting the gate 6 dB above the room level measured in the room check (unit-tested).
 
 ## 3. Song intonation score
 
-The song step's “median distance of held notes from the nearest semitone”, computed from the app's pitch track versus the same metric on the annotated f0 (38 tracks scorable): median absolute difference 2.3 cents (90th percentile 7.4), Pearson r = 0.89.
+The song step's “median distance of held notes from the nearest semitone”, computed from the app's pitch track versus the same metric on the annotated f0 (38 tracks scorable): median absolute difference 1.1 cents (90th percentile 6.3), Pearson r = 0.92.
 
 ## What this does and doesn't show
 

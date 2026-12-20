@@ -129,18 +129,18 @@
   "notes": [
     {
       "onsetTolMs": 50,
-      "appPrecision": 74.2,
-      "appRecall": 59.6,
-      "appF": 65.6,
+      "appPrecision": 74,
+      "appRecall": 58.4,
+      "appF": 64.7,
       "previous120msF": 58.7,
       "annotator2F": 74
     },
     {
       "onsetTolMs": 100,
-      "appPrecision": 83.3,
-      "appRecall": 66.8,
-      "appF": 73.5,
-      "previous120msF": 66,
+      "appPrecision": 84.5,
+      "appRecall": 66.6,
+      "appF": 73.9,
+      "previous120msF": 67.3,
       "annotator2F": 78.1
     }
   ],
@@ -150,8 +150,8 @@
   },
   "intonation": {
     "tracksScored": 38,
-    "medianAbsDiffCents": 2.3,
-    "p90AbsDiffCents": 7.4,
-    "pearsonR": 0.89
+    "medianAbsDiffCents": 1.1,
+    "p90AbsDiffCents": 6.3,
+    "pearsonR": 0.92
   }
 }

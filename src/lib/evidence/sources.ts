@@ -131,6 +131,18 @@ export const SOURCES: Record<string, Source> = {
     url: "https://arxiv.org/abs/1907.06724",
     finding: "A 3D face mesh inferred from a single camera in real time, with accuracy comparable to manual annotation — the basis of VocalIQ's mouth and jaw tracking.",
   },
+  wilkins2018: {
+    id: "wilkins2018",
+    cite: "Wilkins J, Seetharaman P, Wahl A, Pardo B (2018). VocalSet: A singing voice dataset. Proceedings of ISMIR 2018. Zenodo, CC BY 4.0.",
+    url: "https://zenodo.org/records/1442513",
+    finding: "About 10 hours of 20 professional singers performing labelled techniques (straight, breathy, belt, vibrato and more) on five vowels. VocalIQ's tone and vibrato measures are tested against it (see “Tested on real singers”).",
+  },
+  praat: {
+    id: "praat",
+    cite: "Boersma P, Weenink D. Praat: doing phonetics by computer (version 6.1). University of Amsterdam.",
+    url: "https://www.praat.org",
+    finding: "The standard research software for voice and speech analysis. Used as the reference when checking VocalIQ's harmonicity, H1–H2, brightness and vibrato values.",
+  },
   bittner2021: {
     id: "bittner2021",
     cite: "Bittner RM, Pasalo K, Bosch JJ, Meseguer-Brocal G, Rubinstein D (2021). vocadito: A dataset of solo vocals with f0, note, and lyric annotations. Zenodo, CC BY 4.0.",

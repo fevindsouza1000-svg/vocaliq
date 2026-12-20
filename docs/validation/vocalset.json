@@ -1,0 +1,145 @@
+{
+  "dataset": "VocalSet (Wilkins et al. 2018, CC BY 4.0)",
+  "files": 619,
+  "notesAnalysed": 2425,
+  "praat": "6.1.38",
+  "agreement": {
+    "hnrDb": {
+      "notes": 2425,
+      "pearson": 0.98,
+      "spearman": 0.98,
+      "meanDiff": -1.3,
+      "sdDiff": 1.4
+    },
+    "h1h2Db": {
+      "notes": 2425,
+      "pearson": 0.96,
+      "spearman": 0.97,
+      "meanDiff": 0.3,
+      "sdDiff": 3.1
+    },
+    "brightnessHz": {
+      "notes": 2425,
+      "pearson": 0.93,
+      "spearman": 0.92,
+      "meanDiff": -431.6,
+      "sdDiff": 189.2
+    }
+  },
+  "groups": [
+    {
+      "technique": "breathy",
+      "metric": "h1h2Db",
+      "expected": "higher",
+      "pairs": 100,
+      "inExpectedDirection": 87,
+      "medianDiff": 4.8,
+      "signTestP": 1.3e-14
+    },
+    {
+      "technique": "breathy",
+      "metric": "hnrDb",
+      "expected": "lower",
+      "pairs": 100,
+      "inExpectedDirection": 77,
+      "medianDiff": -3.3,
+      "signTestP": 5.5e-08
+    },
+    {
+      "technique": "breathy",
+      "metric": "ringDb",
+      "expected": "lower",
+      "pairs": 100,
+      "inExpectedDirection": 85,
+      "medianDiff": -10.3,
+      "signTestP": 4.8e-13
+    },
+    {
+      "technique": "belt",
+      "metric": "h1h2Db",
+      "expected": "lower",
+      "pairs": 91,
+      "inExpectedDirection": 79,
+      "medianDiff": -3.8,
+      "signTestP": 2e-08
+    },
+    {
+      "technique": "belt",
+      "metric": "ringDb",
+      "expected": "higher",
+      "pairs": 91,
+      "inExpectedDirection": 95,
+      "medianDiff": 10.0,
+      "signTestP": 4e-20
+    },
+    {
+      "technique": "belt",
+      "metric": "brightnessHz",
+      "expected": "higher",
+      "pairs": 91,
+      "inExpectedDirection": 100,
+      "medianDiff": 710.7,
+      "signTestP": 8.1e-28
+    },
+    {
+      "technique": "breathy",
+      "metric": "praat_h1h2",
+      "expected": "higher",
+      "pairs": 100,
+      "inExpectedDirection": 88,
+      "medianDiff": 5.2,
+      "signTestP": 1.9e-15
+    },
+    {
+      "technique": "breathy",
+      "metric": "praat_hnr",
+      "expected": "lower",
+      "pairs": 100,
+      "inExpectedDirection": 80,
+      "medianDiff": -3.6,
+      "signTestP": 1.1e-09
+    },
+    {
+      "technique": "belt",
+      "metric": "praat_h1h2",
+      "expected": "lower",
+      "pairs": 91,
+      "inExpectedDirection": 80,
+      "medianDiff": -3.7,
+      "signTestP": 5e-09
+    }
+  ],
+  "vibrato": [
+    {
+      "group": "straight (excerpts)",
+      "notes": 15,
+      "detectedPct": 7,
+      "medianRateHz": 5.18,
+      "medianExtentCents": 9
+    },
+    {
+      "group": "straight (long_tones)",
+      "notes": 85,
+      "detectedPct": 13,
+      "medianRateHz": 5.35,
+      "medianExtentCents": 32
+    },
+    {
+      "group": "vibrato (excerpts)",
+      "notes": 6,
+      "detectedPct": 83,
+      "medianRateHz": 5.47,
+      "medianExtentCents": 44
+    }
+  ],
+  "vibratoVsPraat": {
+    "notes": 106,
+    "bothVibrato": 16,
+    "appOnly": 1,
+    "praatOnly": 6,
+    "neither": 83,
+    "agreementPct": 93,
+    "sensitivityPct": 73,
+    "specificityPct": 99
+  }
+}
